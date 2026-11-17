@@ -22,6 +22,21 @@
       "decision": "暂接受。全季 596 镜待生成，单镜 12 分钟 + 合成 6 秒的投入产出比不足以反复试错；等全季完成后若观感明显再统一处理",
       "priority": "P3",
       "lesson": "假字幕有两条触发路径：①§23 的 prompt 元语言（可用改词解决）；②训练数据构图模式（closeup + 底部纯色）。后者无法用 prompt 否定词解决，需要改构图或后期处理。"
+    },
+    {
+      "id": "E04_S22_fake_subtitle",
+      "episode": "E04",
+      "shot": "S22",
+      "issue": "画面底部出现模型自绘乱码汉字（假字幕），约 y=274-384",
+      "status": "pending",
+      "root_cause": "prompt 含 whispering + cold sneers（§23 元语言 + §26 表情词）。注意本镜是【群像中景】而非特写，说明假字幕不限于 closeup——只要有'多人在说话'的语义就会触发",
+      "evidence": "抽帧确认底部有带描边汉字；E04 已成片 3:26.54 且 accept_one 通过（该检查不查假字幕）",
+      "fix_options": [
+        "重跑 S22：去掉 whispering/sneers，改成 disciples glancing sideways, lips pressed（12 分钟 + 合成 85 秒）",
+        "接受：真实字幕在 MarginV=20，只覆盖最底部，假字幕在 y=274-384 仍可见"
+      ],
+      "priority": "P2",
+      "note": "E04 已交付（accept_one 全项通过），此镜为已知瑕疵，1/70"
     }
   ]
 }
