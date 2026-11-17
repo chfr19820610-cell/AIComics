@@ -1956,3 +1956,120 @@ prompt 有 "speaking/voice" → 触发"画字幕"
 > **你写 `speaking`，它不会"表现一个人在说话"，而是"画一个说话的场景（含字幕）"。**
 
 **这解释了为什么"描述越具体越好"（§17.7）但也有上限——具体必须是"视觉可验证的"。**
+
+---
+
+## 24. ComfyUI 接入生产链（2026-11-17 实测）
+
+> §17 讲风格、§22 讲角色一致性。本节回答：**ComfyUI 到底能在本项目做什么、不能做什么**。
+
+### 24.1 先划清边界：ComfyUI 不能做视频
+
+| 能力 | 结论 | 依据 |
+|---|---|---|
+| **ComfyUI-H3 视频生成** | ❌ **本机跑不动** | 需 19.4 GB 常驻 DiT；32GB 机器 swap 峰值 37GB；实测 21分42秒只出 0.92 秒视频（h3stream 同镜 11.4 分钟出 3 秒） |
+| H3 Max Lip Sync / VEED 节点 | ❌ 付费云端 Partner Node | 非本地算力 |
+| H3 latent upscaler | ❌ 需要 H3 latents | 我们不产出那种 latent |
+| **SDXL 出图** | ✅ **可用** | v0.37.0 + torch 2.9.0，768×1152/28步 实测 **473 秒** |
+
+**结论：ComfyUI 在本项目的定位是"静帧资产工厂"，不是视频引擎。**
+视频一律走 h3stream。
+
+### 24.2 第一个真问题：定妆照风格不匹配
+
+项目 11-14 用 SDXL + anime-cel-shaded LoRA 生成了角色四视图（林昭/玄尘子/老墨/苏璃），
+但那些图是**半写实精致插画**：细腻渐变阴影、发丝纹理、布料质感。
+
+而 h3stream 实际产出是**2D 赛璐璐**：粗黑描边 + 扁平色块 + 动漫五官。
+
+**两者不可混用**。若直接把写实定妆照作为 fl2va 首帧，首帧写实、后续帧赛璐璐，
+会产生明显的风格跳变——比不加首帧更糟。
+
+### 24.3 解药：把 prompt 反过来写
+
+问题不在 LoRA 强度，在 prompt 里混进了写实词。**赛璐璐版 prompt 配方**：
+
+```
+正向（强风格词必须前置）：
+2d anime, flat cel shading, bold black outlines, hand-drawn animation,
+Japanese anime style, xianxia wuxia, animation cel, character design sheet,
+<角色外观>, standing, front view, full body,
+simple gradient background, clean line art, flat colors
+
+负向（把写实词全部堵死）：
+3d, cgi, photorealistic, realistic skin texture, render,
+subsurface scattering, blurry, low quality, watermark, text, chibi, deformed
+```
+
+**关键三点**：
+1. `flat cel shading` + `bold black outlines` 必须紧跟在最前面
+2. `animation cel` / `character design sheet` 把模型推向"设定稿"而非"插画"
+3. 负向必须显式列 `realistic skin texture` / `subsurface scattering` / `cgi`
+   —— 光写 `3d` 不够，写实感主要来自皮肤与光照描述
+
+**实测效果**：同一角色，prompt 改写后输出从"半写实插画"变为**粗描边扁平上色的纯正赛璐璐**，
+与 h3stream 成片风格一致。
+
+### 24.4 ComfyUI workflow 唯一可靠配方
+
+```json
+{
+ "1": CheckpointLoaderSimple  { ckpt_name: "sd_xl_base_1.0.safetensors" },
+ "2": LoraLoader              { lora_name: "anime-cel-shaded.safetensors",
+                                strength_model: 1.0, strength_clip: 1.0,
+                                model: ["1",0], clip: ["1",1] },
+ "3": CLIPTextEncode          { text: <正向>, clip: ["2",1] },
+ "4": CLIPTextEncode          { text: <负向>, clip: ["2",1] },
+ "5": EmptyLatentImage        { width: 768, height: 1152, batch_size: 1 },
+ "6": KSampler                { seed, steps: 28, cfg: 7.0,
+                                sampler_name: "euler_ancestral", scheduler: "normal",
+                                denoise: 1.0, model: ["2",0],
+                                positive: ["3",0], negative: ["4",0], latent_image: ["5",0] },
+ "7": VAEDecode               { samples: ["6",0], vae: ["1",2] },
+ "8": SaveImage               { filename_prefix, images: ["7",0] }
+}
+```
+
+- **CLIP 必须从 LoraLoader 的 `["2",1]` 取**，不能从 checkpoint 的 `["1",1]` 取，
+  否则 LoRA 对文本编码不生效（模型与文本脱钩，风格词权重打折）
+- **VAE 从 `["1",2]` 取**（CheckpointLoaderSimple 的第 3 个输出）
+- 出图落在 `state/comfyui_real_output/`（不是 `runtime/ComfyUI/output/`），
+  按 API 返回的 filename 去找
+
+### 24.5 四个真实用途（按价值排序）
+
+| 用途 | 价值 | 说明 |
+|---|---|---|
+| **1. 角色定妆照（赛璐璐版）** | ⭐⭐⭐⭐⭐ | fl2va 首帧锚点，直接服务角色一致性 |
+| 2. 每集封面/海报 | ⭐⭐⭐⭐ | 发布素材（Gumroad/小红书），不影响成片 |
+| 3. 场景概念图 | ⭐⭐⭐ | 高频场景（演武场/碑林/大殿）作首帧场景锚点 |
+| 4. 片头/字幕背景 | ⭐⭐ | 极简文字 + 插画 |
+
+**不再做的**：ComfyUI-H3 视频、Lip Sync 节点、latent 上采样（见 24.1）。
+
+### 24.6 性能代价（实测）
+
+| 指标 | 数值 |
+|---|---|
+| 单张 768×1152 / 28 步 | **473 秒（7.9 分钟）** |
+| 对 h3stream 的影响 | 同镜耗时 **12 分钟 → 15 分钟（+25%）** |
+| swap | 从 5120M 自动扩容到 **7168M** |
+
+**所以定妆照要一次性做完、集中做**，不要和视频生成交叉进行。40 分钟出 5 个角色的代价
+可接受；但若每镜都调 ComfyUI，P6 总工期会显著拉长。
+
+### 24.7 与 §22 fl2va 的衔接
+
+完整链路：
+
+```
+ComfyUI（赛璐璐定妆照）→ fl2va 首帧 → h3stream 视频 → 抽末帧 → 下一镜首帧 → ...
+```
+
+- **整集第一镜**：用定妆照作首帧（建立角色形象）
+- **后续镜头**：用上一镜真实末帧（保持动作连续）
+- 二者组合才是完整的角色一致性方案
+
+**注意**：定妆照是 768×1152 竖版，h3stream 画布是 512×384 横版。
+`prepare_keyframe_image(stretch=True)` 会拉伸首帧填满画布，横竖比差异大会变形。
+出定妆照时应**按目标画布比例**（4:3）生成，或接受构图裁切。
