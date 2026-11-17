@@ -63,12 +63,16 @@ def current_shot():
 
     进程命令行含: --run-dir runs/p6_E01_S05
     """
+    # macOS 的 `pgrep -a` 只给 PID、不给命令行，因此必须走 ps。
+    # 这个 bug 会让 current_shot() 永远返回 None，进而使"同一镜卡住 40 分钟"
+    # 的检测彻底失效（last_output_mtime(None) 直接 return None）。
     try:
-        r = subprocess.run(["pgrep", "-a", "-f", "h3stream generate"],
+        import re
+        r = subprocess.run(["ps", "-axo", "pid=,command="],
                            capture_output=True, text=True)
         for line in r.stdout.splitlines():
-            # runs/p6_E01_S05 → E01/S05
-            import re
+            if "h3stream generate" not in line or "watch_840" in line:
+                continue
             m = re.search(r"p6_(E\d{2})_(S\d{2,3})", line)
             if m:
                 return f"{m.group(1)}/{m.group(2)}"
