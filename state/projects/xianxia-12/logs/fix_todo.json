@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "id": "E03_S22_fake_subtitle",
+      "episode": "E03",
+      "shot": "S22",
+      "issue": "画面底部出现模型自绘的乱码汉字（假字幕），位置约 y=355-384，与真实字幕重叠",
+      "evidence": "放大底部带可清楚看到带描边的汉字状纹理；prompt 本身干净（Medium shot of Lin Zhao with eyes shut, raising one hand to shield his head, static camera, dim misty abyss setting, tense mood），无 §23 元语言",
+      "root_cause": "推测：closeup + 紧张场景触发模型自发绘制字幕（训练数据里动漫截图常带字幕），与 §23 的 prompt 元语言触发是不同路径",
+      "fix": "重跑该镜（约 12 分钟），prompt 增加否定词抑制：no subtitles, no text, clean image",
+      "cost": "1 镜约 12 分钟，需 GPU 窗口（不可与 P6 并行）",
+      "priority": "P2",
+      "status": "pending"
+    }
+  ]
+}
