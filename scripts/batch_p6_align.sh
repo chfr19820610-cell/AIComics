@@ -7,7 +7,9 @@ H3=/Users/eric/Desktop/hermes/tools/minimax-h3-stream-mac
 D=/Users/eric/Desktop/hermes/AlComics/state/projects/xianxia-12
 B=/Users/eric/Desktop/hermes/AlComics
 PY=$B/.venv/bin/python
-LOG=/tmp/p6_align.log
+# 日志放项目内：原先在 /tmp，机器重启即丢，事后无法复盘失败原因。
+mkdir -p "$D/logs"
+LOG="$D/logs/p6_align.log"
 
 STYLE="2d anime, flat cel shading, bold black outlines, hand-drawn animation, Japanese anime style, xianxia wuxia, animation frames"
 ANTI="serious tone, dramatic, not chibi, realistic proportional anatomy, mature anime proportions"
@@ -26,9 +28,23 @@ main() {
     if [ -f "$align" ]; then
       log "  ⏭ 对齐计划已存在，跳过 TTS 重算"
     else
-      $PY "$B/scripts/align_episode.py" "$ep" --tts >> "$LOG" 2>&1
+      # TTS 必须离线运行：piper 的 g2pw 会经 transformers 尝试连 huggingface.co，
+      # 直连无路由 → 卡到超时才落盘，且留下残缺 wav。HF_HUB_OFFLINE/TRANSFORMERS_OFFLINE
+      # 让它在本地解析，实测 2m19s 完成（对比 600s 超时）。
+      # 重试 3 次而不是一次就跳：对齐失败会连带跳过该集全部 70 镜。
+      local a_try=0
+      while [ ! -f "$align" ] && [ "$a_try" -lt 3 ]; do
+        a_try=$((a_try+1))
+        log "  🔧 生成对齐计划（第 $a_try/3 次）"
+        HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
+          $PY "$B/scripts/align_episode.py" "$ep" --tts >> "$LOG" 2>&1
+        [ -f "$align" ] || sleep 10
+      done
     fi
-    if [ ! -f "$align" ]; then log "  ❌ $ep 对齐失败"; fail=$((fail+1)); continue; fi
+    if [ ! -f "$align" ]; then
+      log "  ❌❌ $ep 对齐失败（重试 3 次）——整集 70 镜被跳过，需人工介入"
+      fail=$((fail+1)); continue
+    fi
 
     mkdir -p "$D/assets/$ep/h3video"
     local count=$($PY -c "import json;print(len(json.load(open('$align'))['plan']))")

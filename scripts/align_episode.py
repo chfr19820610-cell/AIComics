@@ -57,10 +57,20 @@ def frames_for_seconds(sec, mode="nearest"):
     return best
 
 
-def build_alignment(ep, do_tts=False):
+def build_alignment(ep, do_tts=False, force=False):
     shots_path = D / "shots" / f"{ep}_70.json"
     if not shots_path.exists():
         print(f"❌ {ep}: 无 70 镜分镜表")
+        return False
+
+    # 覆盖保护：无 TTS 的估算版会丢掉台词时长与景别降级，一旦覆盖已有对齐计划，
+    # 已生成的镜头就会与计划错位（2026-11-17 实伤：E01 的 S16/S20/S24/S59 被改成
+    # 90/56/73/56 帧，而实际视频是 73/39/56/39 帧）。
+    existing = D / "runs" / ep / "alignment.json"
+    if existing.exists() and not do_tts and not force:
+        print(f"  ⛔ 拒绝覆盖已有对齐计划（本次未带 --tts）: {existing}")
+        print("     无 TTS 的估算版会丢失台词时长与景别降级，使已生成镜头与计划错位。")
+        print("     确需覆盖请显式加 --force；需要台词对齐请加 --tts。")
         return False
 
     doc = json.loads(shots_path.read_text(encoding="utf-8"))
@@ -178,9 +188,30 @@ def build_alignment(ep, do_tts=False):
 
 
 if __name__ == "__main__":
-    eps = [a for a in sys.argv[1:] if not a.startswith("--")]
-    do_tts = "--tts" in sys.argv
+    args = sys.argv[1:]
+    if not args or any(a in ("-h", "--help") for a in args):
+        print(__doc__.strip() if __doc__ else "")
+        print("""
+用法: python scripts/align_episode.py [EP ...] [--tts] [--force]
+
+  EP       集名，可多个，如 E05 或 E05 E06 E07
+  --tts    生成配音并按真实语音时长对齐（推荐，台词镜会加长到放得下）
+  --force  允许在未指定 --tts 时覆盖已有 alignment.json（危险）
+
+示例:
+  python scripts/align_episode.py E05 --tts
+  python scripts/align_episode.py E05 E06 E07 E08 --tts
+""")
+        sys.exit(0 if any(a in ("-h", "--help") for a in args) else 2)
+
+    known = {"--tts", "--force"}
+    unknown = [a for a in args if a.startswith("--") and a not in known]
+    if unknown:
+        print(f"未知参数: {' '.join(unknown)}（可用 --tts / --force，-h 看用法）", file=sys.stderr)
+        sys.exit(2)
+    eps = [a for a in args if not a.startswith("--")]
     if not eps:
-        eps = ["E01"]
+        print("必须指定至少一个集名，例如 E05（-h 看用法）", file=sys.stderr)
+        sys.exit(2)
     for ep in eps:
-        build_alignment(ep, do_tts=do_tts)
+        build_alignment(ep, do_tts="--tts" in args, force="--force" in args)
