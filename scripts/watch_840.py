@@ -128,6 +128,44 @@ def start_batch():
     time.sleep(5)
 
 
+AUDIT_DIR = D / "logs" / "audit"
+
+
+def audit_ready_episodes():
+    """某集 70 镜齐 + 成片已生成 → 自动跑一次 accept_one 深度审核。
+
+    用 marker 文件（logs/audit/<EP>.txt 是否存在）避免重复审核，
+    脚本重启后依然记得审过哪些集。不通过时逐条打 ❌ 便于 grep。
+    """
+    if not AUDIT_DIR.exists():
+        AUDIT_DIR.mkdir(parents=True, exist_ok=True)
+    for ep in EPS:
+        shots = D / "assets" / ep / "h3video"
+        n = len(list(shots.glob("*.mp4"))) if shots.exists() else 0
+        if n < 70:
+            continue
+        final = D / "assets" / ep / f"{ep}_H3_REAL.mp4"
+        if not final.exists():
+            continue
+        report = AUDIT_DIR / f"{ep}.txt"
+        if report.exists():
+            continue
+        try:
+            r = subprocess.run([str(PY), str(BASE / "scripts" / "accept_one.py"), ep],
+                               capture_output=True, text=True, timeout=600)
+            out = (r.stdout or "") + (r.stderr or "")
+            report.write_text(out, encoding="utf-8")
+            if "结论: ✅ 通过" in out:
+                log(f"🔍 审核 {ep}: ✅ 通过")
+            else:
+                log(f"🔍 审核 {ep}: ❌ 不通过（详见 logs/audit/{ep}.txt）")
+                for line in out.splitlines():
+                    if "❌" in line:
+                        log(f"    {line.strip()}")
+        except Exception as exc:
+            log(f"🔍 审核 {ep} 异常: {type(exc).__name__}: {exc}")
+
+
 def main():
     log("========== 840 镜监控启动 ==========")
     consecutive_fail = 0
@@ -137,7 +175,10 @@ def main():
 
     while True:
         try:
-            _tick(consecutive_fail, same_shot_checks, last_shot)
+            # 返回新状态：参数是值传递，不接回来 consecutive_fail 永远是 0，
+            # "连续 3 次异常才长等待"的分支就永远不触发。
+            consecutive_fail, same_shot_checks, last_shot = _tick(
+                consecutive_fail, same_shot_checks, last_shot)
         except Exception as exc:
             loop_errors += 1
             log(f"🔴 主循环异常 #{loop_errors}: {type(exc).__name__}: {exc}")
@@ -199,7 +240,14 @@ def _tick(consecutive_fail, same_shot_checks, last_shot):
             consecutive_fail = 0
             time.sleep(300)
 
+        # 每集跑完就自动深度审核（自愈之外的质量闭环）
+        try:
+            audit_ready_episodes()
+        except Exception as exc:
+            log(f"🔍 审核调度异常: {type(exc).__name__}: {exc}")
+
         time.sleep(CHECK_INTERVAL)
+        return consecutive_fail, same_shot_checks, last_shot
 
 
 if __name__ == "__main__":
