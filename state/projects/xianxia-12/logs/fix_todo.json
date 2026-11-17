@@ -4,13 +4,24 @@
       "id": "E03_S22_fake_subtitle",
       "episode": "E03",
       "shot": "S22",
-      "issue": "画面底部出现模型自绘的乱码汉字（假字幕），位置约 y=355-384，与真实字幕重叠",
-      "evidence": "放大底部带可清楚看到带描边的汉字状纹理；prompt 本身干净（Medium shot of Lin Zhao with eyes shut, raising one hand to shield his head, static camera, dim misty abyss setting, tense mood），无 §23 元语言",
-      "root_cause": "推测：closeup + 紧张场景触发模型自发绘制字幕（训练数据里动漫截图常带字幕），与 §23 的 prompt 元语言触发是不同路径",
-      "fix": "重跑该镜（约 12 分钟），prompt 增加否定词抑制：no subtitles, no text, clean image",
-      "cost": "1 镜约 12 分钟，需 GPU 窗口（不可与 P6 并行）",
-      "priority": "P2",
-      "status": "pending"
+      "issue": "画面底部出现模型自绘的乱码汉字（假字幕），约 y=355-384，与真实字幕（MarginV=20）重叠",
+      "status": "attempted_failed",
+      "attempts": [
+        {
+          "date": "2026-11-18 00:45",
+          "method": "重跑 + prompt 追加 clean image, no subtitles, no text, no letters, no captions, no watermark",
+          "result": "失败。新画面底部仍有假字幕（天偾媲涅），旧的是寒涅第灭，两者无明显改善",
+          "root_cause": "h3stream 无 negative prompt 机制；正向 prompt 里的 no text 可能被模型反向理解为『这里该有文字』"
+        }
+      ],
+      "remaining_options": [
+        "改构图：prompt 增加 full frame composition / 底部安排具体物体，避免大片纯色",
+        "后期遮罩：在合成阶段对底部 y>350 区域叠加画面自身延展或渐变暗角（会影响全片风格统一性）",
+        "接受：真实字幕会覆盖大部分假字幕区域，实际观感影响有限"
+      ],
+      "decision": "暂接受。全季 596 镜待生成，单镜 12 分钟 + 合成 6 秒的投入产出比不足以反复试错；等全季完成后若观感明显再统一处理",
+      "priority": "P3",
+      "lesson": "假字幕有两条触发路径：①§23 的 prompt 元语言（可用改词解决）；②训练数据构图模式（closeup + 底部纯色）。后者无法用 prompt 否定词解决，需要改构图或后期处理。"
     }
   ]
 }
