@@ -59,6 +59,19 @@ main() {
       log "  🔗 跨集接链：首帧来自上一集末帧"
     fi
 
+    # 本集首镜用主角定妆照锚定身份（§24.11）。
+    # 定妆照规格必须按 §24.9：4:3 横版、纯色背景、上半身 —— 竖版拉伸会在
+    # 画面底部生成条纹，H3 会把条纹读成文字并续写成伪字幕。
+    if [ -z "$prev_last" ]; then
+      local portrait="$D/assets/characters/林昭/front_cel_wide.png"
+      if [ -s "$portrait" ]; then
+        prev_last="$portrait"
+        log "  🎨 首镜使用定妆照锚定身份"
+      else
+        log "  ⚠️ 无定妆照，首镜退化为 text-only"
+      fi
+    fi
+
     for i in $(seq 0 $((count-1))); do
       local row=$($PY -c "
 import json
