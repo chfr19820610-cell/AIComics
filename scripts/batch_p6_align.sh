@@ -50,6 +50,12 @@ main() {
     local count=$($PY -c "import json;print(len(json.load(open('$align'))['plan']))")
     log "  $ep: $count 镜待生成"
 
+    # 生成前风险扫描（§23 元语言→假字幕 / §26 Q版内容词 / §17 无人物特写→3D）。
+    # 每镜 12 分钟，7 小时内无法回看，所以把已知坑前置到生成之前。
+    if ! $PY "$B/scripts/precheck_generation.py" "$ep" >> "$LOG" 2>&1; then
+      log "  ⚠️ $ep 生成前扫描有阻塞项，详见日志（仍继续生成）"
+    fi
+
     # 2) 按 alignment 的 frames 逐镜生成
     for i in $(seq 0 $((count-1))); do
       local row=$($PY -c "
