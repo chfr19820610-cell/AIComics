@@ -99,6 +99,10 @@ print(f\"{p['shot_id']}\t{p['frames']}\t{pr.get(p['shot_id'],'')}\")
 
     # 3) 合成
     log "===== $ep 合成 ====="
+    # 合成前置检查：一集 70 镜跑约 14 小时，若到合成才发现缺镜/时长错位就白跑一半
+    if ! $PY "$B/scripts/precheck_episode.py" "$ep" >> "$LOG" 2>&1; then
+      log "  ⚠️ $ep 合成前置检查有未通过项（详见日志），仍尝试合成"
+    fi
     $PY "$B/scripts/rebuild_episode.py" "$ep" >> "$LOG" 2>&1
     if [ -f "$D/runs/$ep/cut/final_r2.mp4" ]; then
       cp "$D/runs/$ep/cut/final_r2.mp4" "$D/assets/$ep/${ep}_H3_REAL.mp4"
