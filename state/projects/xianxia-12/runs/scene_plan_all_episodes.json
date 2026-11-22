@@ -1,0 +1,340 @@
+{
+ "E01": {
+  "env_shot_count": 15,
+  "scenes": {
+   "gate": 3,
+   "court": 8,
+   "hall": 4
+  },
+  "shots_by_scene": {
+   "gate": [
+    "S01",
+    "S12",
+    "S70"
+   ],
+   "court": [
+    "S02",
+    "S06",
+    "S07",
+    "S19",
+    "S32",
+    "S54",
+    "S60",
+    "S68"
+   ],
+   "hall": [
+    "S39",
+    "S62",
+    "S64",
+    "S66"
+   ]
+  },
+  "needed_env_images": [
+   "court",
+   "gate",
+   "hall"
+  ]
+ },
+ "E02": {
+  "env_shot_count": 10,
+  "scenes": {
+   "forest": 9,
+   "hall": 1
+  },
+  "shots_by_scene": {
+   "forest": [
+    "S05",
+    "S09",
+    "S13",
+    "S19",
+    "S23",
+    "S32",
+    "S41",
+    "S43",
+    "S67"
+   ],
+   "hall": [
+    "S21"
+   ]
+  },
+  "needed_env_images": [
+   "forest",
+   "hall"
+  ]
+ },
+ "E03": {
+  "env_shot_count": 47,
+  "scenes": {
+   "cliff": 19,
+   "cave": 25,
+   "hall": 2,
+   "forest": 1
+  },
+  "shots_by_scene": {
+   "cliff": [
+    "S01",
+    "S03",
+    "S07",
+    "S11",
+    "S12",
+    "S13",
+    "S15",
+    "S16",
+    "S28",
+    "S35",
+    "S43",
+    "S47",
+    "S50",
+    "S51",
+    "S52",
+    "S54",
+    "S58",
+    "S64",
+    "S67"
+   ],
+   "cave": [
+    "S04",
+    "S08",
+    "S09",
+    "S10",
+    "S20",
+    "S22",
+    "S23",
+    "S26",
+    "S27",
+    "S30",
+    "S31",
+    "S32",
+    "S34",
+    "S36",
+    "S38",
+    "S40",
+    "S41",
+    "S42",
+    "S55",
+    "S56",
+    "S61",
+    "S63",
+    "S66",
+    "S68",
+    "S70"
+   ],
+   "hall": [
+    "S44",
+    "S60"
+   ],
+   "forest": [
+    "S48"
+   ]
+  },
+  "needed_env_images": [
+   "cave",
+   "cliff",
+   "forest",
+   "hall"
+  ]
+ },
+ "E04": {
+  "env_shot_count": 9,
+  "scenes": {
+   "hall": 9
+  },
+  "shots_by_scene": {
+   "hall": [
+    "S01",
+    "S04",
+    "S05",
+    "S08",
+    "S13",
+    "S14",
+    "S17",
+    "S44",
+    "S46"
+   ]
+  },
+  "needed_env_images": [
+   "hall"
+  ]
+ },
+ "E05": {
+  "env_shot_count": 8,
+  "scenes": {
+   "cave": 1,
+   "forest": 7
+  },
+  "shots_by_scene": {
+   "cave": [
+    "S05"
+   ],
+   "forest": [
+    "S07",
+    "S30",
+    "S52",
+    "S54",
+    "S55",
+    "S60",
+    "S65"
+   ]
+  },
+  "needed_env_images": [
+   "cave",
+   "forest"
+  ]
+ },
+ "E06": {
+  "env_shot_count": 16,
+  "scenes": {
+   "altar": 16
+  },
+  "shots_by_scene": {
+   "altar": [
+    "S01",
+    "S02",
+    "S03",
+    "S05",
+    "S07",
+    "S09",
+    "S17",
+    "S23",
+    "S27",
+    "S31",
+    "S41",
+    "S44",
+    "S48",
+    "S54",
+    "S58",
+    "S60"
+   ]
+  },
+  "needed_env_images": [
+   "altar"
+  ]
+ },
+ "E07": {
+  "env_shot_count": 11,
+  "scenes": {
+   "gate": 3,
+   "hall": 8
+  },
+  "shots_by_scene": {
+   "gate": [
+    "S03",
+    "S13",
+    "S54"
+   ],
+   "hall": [
+    "S58",
+    "S59",
+    "S60",
+    "S61",
+    "S62",
+    "S65",
+    "S66",
+    "S67"
+   ]
+  },
+  "needed_env_images": [
+   "gate",
+   "hall"
+  ]
+ },
+ "E08": {
+  "env_shot_count": 4,
+  "scenes": {
+   "forest": 4
+  },
+  "shots_by_scene": {
+   "forest": [
+    "S05",
+    "S21",
+    "S40",
+    "S65"
+   ]
+  },
+  "needed_env_images": [
+   "forest"
+  ]
+ },
+ "E09": {
+  "env_shot_count": 11,
+  "scenes": {
+   "gate": 10,
+   "hall": 1
+  },
+  "shots_by_scene": {
+   "gate": [
+    "S01",
+    "S03",
+    "S33",
+    "S47",
+    "S50",
+    "S60",
+    "S61",
+    "S64",
+    "S65",
+    "S67"
+   ],
+   "hall": [
+    "S11"
+   ]
+  },
+  "needed_env_images": [
+   "gate",
+   "hall"
+  ]
+ },
+ "E10": {
+  "env_shot_count": 21,
+  "scenes": {
+   "hall": 21
+  },
+  "shots_by_scene": {
+   "hall": [
+    "S19",
+    "S20",
+    "S21",
+    "S22",
+    "S24",
+    "S27",
+    "S31",
+    "S33",
+    "S34",
+    "S35",
+    "S36",
+    "S44",
+    "S48",
+    "S53",
+    "S55",
+    "S60",
+    "S61",
+    "S65",
+    "S66",
+    "S68",
+    "S70"
+   ]
+  },
+  "needed_env_images": [
+   "hall"
+  ]
+ },
+ "E11": {
+  "env_shot_count": 1,
+  "scenes": {
+   "hall": 1
+  },
+  "shots_by_scene": {
+   "hall": [
+    "S12"
+   ]
+  },
+  "needed_env_images": [
+   "hall"
+  ]
+ },
+ "E12": {
+  "env_shot_count": 0,
+  "scenes": {},
+  "shots_by_scene": {},
+  "needed_env_images": []
+ }
+}
