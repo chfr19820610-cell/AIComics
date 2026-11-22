@@ -144,4 +144,9 @@ if stage 7 "重合成与验收"; then
   $PY "$AC/scripts/accept_one.py" "$EP" 2>&1 | tail -14
 fi
 
+# ---------- 8. 画质抽检（联系表 + 可疑镜检测）----------
+if stage 8 "画质抽检"; then
+  $PY "$AC/scripts/qc_episode.py" "$EP" 2>&1 | grep -v Fontconfig
+fi
+
 say "===== 流水线结束 ====="

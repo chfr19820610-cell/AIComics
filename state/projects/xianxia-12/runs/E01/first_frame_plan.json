@@ -1,0 +1,352 @@
+{
+ "S01": {
+  "type": "env",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/e01_s01_env_00001_.png",
+  "reason": "gate"
+ },
+ "S02": {
+  "type": "env",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/e01_s02_court_00001_.png",
+  "reason": "court"
+ },
+ "S03": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S04": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S05": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S06": {
+  "type": "env",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/e01_s02_court_00001_.png",
+  "reason": "court"
+ },
+ "S07": {
+  "type": "env",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/e01_s02_court_00001_.png",
+  "reason": "court"
+ },
+ "S08": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_zhaoqian_00001_.png",
+  "reason": "赵乾"
+ },
+ "S09": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S10": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_disciple_a_00001_.png",
+  "reason": "弟子甲"
+ },
+ "S11": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_zhaoqian_00001_.png",
+  "reason": "赵乾"
+ },
+ "S12": {
+  "type": "env",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/e01_s01_env_00001_.png",
+  "reason": "gate"
+ },
+ "S13": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S14": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S15": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S16": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S17": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_disciple_a_00001_.png",
+  "reason": "弟子甲"
+ },
+ "S18": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S19": {
+  "type": "env",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/e01_s02_court_00001_.png",
+  "reason": "court"
+ },
+ "S20": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_zhaoqian_00001_.png",
+  "reason": "赵乾"
+ },
+ "S21": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S22": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_zhaoqian_00001_.png",
+  "reason": "赵乾"
+ },
+ "S23": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S24": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S25": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S26": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S27": {
+  "type": "none",
+  "path": null,
+  "reason": "no match"
+ },
+ "S28": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S29": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_zhaoqian_00001_.png",
+  "reason": "赵乾"
+ },
+ "S30": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_zhaoqian_00001_.png",
+  "reason": "赵乾"
+ },
+ "S31": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_disciple_a_00001_.png",
+  "reason": "弟子甲"
+ },
+ "S32": {
+  "type": "env",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/e01_s02_court_00001_.png",
+  "reason": "court"
+ },
+ "S33": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S34": {
+  "type": "none",
+  "path": null,
+  "reason": "no match"
+ },
+ "S35": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S36": {
+  "type": "none",
+  "path": null,
+  "reason": "no match"
+ },
+ "S37": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S38": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S39": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_disciple_a_00001_.png",
+  "reason": "弟子甲"
+ },
+ "S40": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S41": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S42": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S43": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S44": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S45": {
+  "type": "none",
+  "path": null,
+  "reason": "no match"
+ },
+ "S46": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S47": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S48": {
+  "type": "none",
+  "path": null,
+  "reason": "no match"
+ },
+ "S49": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S50": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S51": {
+  "type": "none",
+  "path": null,
+  "reason": "no match"
+ },
+ "S52": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S53": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S54": {
+  "type": "env",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/e01_s02_court_00001_.png",
+  "reason": "court"
+ },
+ "S55": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S56": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S57": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S58": {
+  "type": "none",
+  "path": null,
+  "reason": "no match"
+ },
+ "S59": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S60": {
+  "type": "env",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/e01_s02_court_00001_.png",
+  "reason": "court"
+ },
+ "S61": {
+  "type": "none",
+  "path": null,
+  "reason": "no match"
+ },
+ "S62": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S63": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S64": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S65": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S66": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_disciple_a_00001_.png",
+  "reason": "弟子甲"
+ },
+ "S67": {
+  "type": "char",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/cel_v2_linzhao_00002_.png",
+  "reason": "林昭"
+ },
+ "S68": {
+  "type": "env",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/e01_s02_court_00001_.png",
+  "reason": "court"
+ },
+ "S69": {
+  "type": "none",
+  "path": null,
+  "reason": "no match"
+ },
+ "S70": {
+  "type": "env",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/e01_s01_env_00001_.png",
+  "reason": "gate"
+ }
+}

@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""为每镜挑选最合适的 fl2va 首帧（不再盲目链式承接）。
+
+为什么放弃链式（2026-11-22 E01 v2 实测教训）：
+  E01 是「电影化快切」分镜——70 镜里有 33 个景别突变
+  （特写↔中景↔环境频繁跳，如 S04 极端特写 → S05 中景）。
+  fl2va 的像素首帧会强烈锚定「上一镜的画面」，导致：
+    - 景别突变时崩坏（实测 S05 变成"巨脸占满屏、人缩成小点"）
+    - 场景切换时锁死（S02 本该切演武场，接了山门末帧后仍是山门）
+  但链式对「同场景同景别」确实有效（角色不漂）。
+
+所以改为按内容选首帧：
+  1. 该镜有明确角色（林昭/赵乾/…）  → 用该角色定妆照
+  2. 该镜是环境/全景镜              → 用对应场景的环境图
+  3. 找不到匹配                     → 无首帧（纯文生）
+这样人物一致性靠「定妆照」，景别自由，不会被上一镜绑死。
+
+用法：
+  python3 scripts/pick_first_frames.py E01          # 生成首帧方案 json
+  python3 scripts/pick_first_frames.py E01 --show   # 打印并检查
+"""
+import argparse
+import json
+import re
+from pathlib import Path
+
+D = Path("/Users/eric/Desktop/hermes/AlComics/state/projects/xianxia-12")
+CEL = Path("/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output")
+ENV_IMGS = {
+    # 场景 → ComfyUI 生成的环境图
+    "gate": CEL / "e01_s01_env_00001_.png",      # 山门外景
+    "court": CEL / "e01_s02_court_00001_.png",   # 演武场
+}
+
+# 角色 → 定妆照（取最新的 cel_v2_*）
+CHAR_KEYS = {
+    "林昭": "linzhao",
+    "赵乾": "zhaoqian",
+    "弟子甲": "disciple_a",
+    "弟子乙": "disciple_b",
+    "老墨": "laomo",
+    "严崇": "yanchong",
+}
+
+# prompt 里的角色英文名 → 中文名
+NAME_MAP = {
+    "Lin Zhao": "林昭",
+    "Zhao Qian": "赵乾",
+}
+
+# 环境镜判定（按顺序匹配，命中即用对应环境图）
+ENV_PATTERNS = [
+    (r"mountain gate|sea of clouds|Qingming Sword Sect gate|pull back", "gate"),
+    (r"training ground|training courtyard|stone arena|bluestone (courtyard|training)",
+     "court"),
+]
+
+
+def latest_cel(key: str):
+    files = sorted(CEL.glob(f"cel_v2_{key}_*.png"))
+    return files[-1] if files else None
+
+
+def pick(ep: str):
+    prompts = json.loads((D / "prompts" / f"{ep}_70_en_v2.json").read_text(encoding="utf-8"))
+    align = json.loads((D / "runs" / ep / "alignment.json").read_text(encoding="utf-8"))
+
+    plan = {}
+    for p in align["plan"]:
+        sid = p["shot_id"]
+        t = prompts.get(sid, "")
+
+        # 1) 环境镜优先（环境图）
+        env_hit = None
+        for pat, key in ENV_PATTERNS:
+            if re.search(pat, t, re.I):
+                env_hit = ENV_IMGS.get(key)
+                if env_hit and env_hit.exists():
+                    plan[sid] = {"type": "env", "path": str(env_hit), "reason": key}
+                    break
+        if sid in plan:
+            continue
+
+        # 2) 人物镜。优先匹配 "<Name>'s" 所有格（表示该镜主体是此角色的局部/动作），
+        #    例如 "Zhao Qian's profile" / "Zhao Qian's brocade hem" 必须配赵乾，
+        #    不能因为同一句里也提到 Lin Zhao 就错配成林昭。
+        found = None
+        for en, cn in NAME_MAP.items():
+            if re.search(rf"{re.escape(en)}'s\b", t):
+                found = cn
+                break
+        if not found:
+            # 没有所有格时，再看谁先出现
+            first_pos = {}
+            for en, cn in NAME_MAP.items():
+                m = re.search(re.escape(en), t)
+                if m:
+                    first_pos[m.start()] = cn
+            if first_pos:
+                found = first_pos[min(first_pos)]
+        if not found:
+            # 道具/群体镜：看有没有 disciples
+            if re.search(r"disciples?", t, re.I):
+                found = "弟子甲"
+        if found:
+            cel = latest_cel(CHAR_KEYS[found])
+            if cel:
+                plan[sid] = {"type": "char", "path": str(cel), "reason": found}
+                continue
+
+        # 3) 兜底：无首帧
+        plan[sid] = {"type": "none", "path": None, "reason": "no match"}
+
+    return plan
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("ep")
+    ap.add_argument("--show", action="store_true")
+    args = ap.parse_args()
+
+    plan = pick(args.ep)
+    out = D / "runs" / args.ep / "first_frame_plan.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    stat = {"env": 0, "char": 0, "none": 0}
+    for v in plan.values():
+        stat[v["type"]] += 1
+    print(f"✅ {out.name}：环境图 {stat['env']} 镜 / 定妆照 {stat['char']} 镜 / 无首帧 {stat['none']} 镜")
+
+    if args.show:
+        for sid, v in plan.items():
+            print(f"  {sid}: {v['type']:4s} ({v['reason']})")
+    missing = [sid for sid, v in plan.items() if v["type"] == "none"]
+    if missing:
+        print(f"  ⚠️ 无首帧的镜（纯文生）: {missing}")
+
+
+if __name__ == "__main__":
+    main()
