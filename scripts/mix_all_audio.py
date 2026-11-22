@@ -48,6 +48,13 @@ def find_h3_audio(ep: str, shot: str):
     mp4 = D / "assets" / ep / "h3video" / f"{ep}_{shot}_h3.mp4"
     if mp4.exists():
         return mp4, True
+    # 🔴 v2 模式下绝不回退到旧版 rescued_audio.wav：
+    # h3video/ 目录里有新版 mp4 说明这集已用 v2 prompt 重制，
+    # 回退会把旧音频（旧画面/旧内容）配到新画面上，音画完全对不上。
+    # 缺失的镜交给调用方填静音。
+    h3dir = D / "assets" / ep / "h3video"
+    if h3dir.exists() and any(h3dir.glob(f"{ep}_S*_h3.mp4")):
+        return None, False
     for pat in (f"p6_{ep}_{shot}", f"fix_{ep}_{shot}"):
         p = RUNS_H3 / pat / "rescued_audio.wav"
         if p.exists():
