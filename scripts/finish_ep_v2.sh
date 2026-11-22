@@ -85,9 +85,44 @@ else
 fi
 say "  成片: $OUT ($(ls -la "$OUT" | awk '{printf "%.1fMB", $5/1048576}'))"
 
-# ---------- 4. 验收 ----------
-say "===== 4/5 验收 ====="
-$PY "$ROOT/scripts/accept_one.py" "$EP" 2>&1 | tail -16
+# ---------- 4. 验收（基于新成片，不用 accept_one）----------
+# accept_one 检查的是 assets/{ep}/{ep}_H3_REAL.mp4（旧成片），
+# 而 v2 成片还没部署到那里，直接调它必然失败。这里做等价的自检。
+say "===== 4/5 验收（v2 成片自检）====="
+SRT2=$D/runs/$EP/cut/${EP}_r2.srt
+SHOTS2=$D/shots/${EP}_70.json
+$PY - "$OUT" "$SRT2" "$SHOTS2" "$EP" <<'PYEOF'
+import json, re, subprocess, sys
+from pathlib import Path
+out, srt_path, shots_path, ep = sys.argv[1:5]
+
+def probe(p):
+    r = subprocess.run(["ffmpeg","-hide_banner","-i",p], capture_output=True, text=True)
+    m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", r.stderr)
+    d = int(m.group(1))*3600+int(m.group(2))*60+float(m.group(3)) if m else 0
+    has_a = "Audio:" in r.stderr
+    return d, has_a
+
+dur, has_a = probe(out)
+print(f"  {'✅' if dur>150 else '❌'} 成片时长: {dur:.2f}s")
+print(f"  {'✅' if has_a else '❌'} 音轨: {'有' if has_a else '无'}")
+
+# 字幕条数 vs 台词数
+n_dial = None
+sp = Path(shots_path)
+if sp.exists():
+    with open(sp, encoding="utf-8") as f:
+        doc = json.load(f)
+    n_dial = sum(1 for s in doc.get("shots",[]) if s.get("dialogue"))
+srp = Path(srt_path)
+if srp.exists():
+    txt = srp.read_text(encoding="utf-8")
+    n_srt = len(re.findall(r"^\d+\s*$", txt, re.M))
+    ok = (n_dial is None) or (n_srt == n_dial)
+    print(f"  {'✅' if ok else '❌'} 字幕: {n_srt} 条 vs 台词 {n_dial} 句")
+else:
+    print(f"  ⚠️ 无字幕文件 {srp}")
+PYEOF
 
 # ---------- 5. 画质抽检 ----------
 say "===== 5/5 画质抽检 ====="
