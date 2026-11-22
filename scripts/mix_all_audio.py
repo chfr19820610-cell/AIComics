@@ -137,8 +137,41 @@ def build_narration_track(ep: str, work: Path):
     return out
 
 
+def build_sfx_track(ep: str, work: Path):
+    """把音效事件按 start 铺到一条静音轨上（第五层）。"""
+    ev_path = D / "runs" / ep / "audio_mix" / f"{ep}_sfx_events.json"
+    if not ev_path.exists():
+        return None
+    events = json.loads(ev_path.read_text(encoding="utf-8"))
+    if not events:
+        return None
+    ep_mp4 = D / "assets" / ep / f"{ep}_H3_REAL.mp4"
+    total = probe_dur(ep_mp4) if ep_mp4.exists() else 200.0
+
+    ins, flt, labels = [], [], []
+    for i, e in enumerate(events):
+        wav = D / "assets" / "sfx" / f"{e['sfx']}.wav"
+        if not wav.exists():
+            continue
+        ins += ["-i", str(wav)]
+        delay = int(float(e["start"]) * 1000)
+        g = float(e.get("gain", 0.3))
+        flt.append(f"[{len(ins)//2 - 1}:a]adelay={delay}|{delay},volume={g},"
+                   f"aformat=sample_rates={SR}:channel_layouts=stereo[s{i}]")
+        labels.append(f"[s{i}]")
+    if not labels:
+        return None
+    flt.append(f"{''.join(labels)}amix=inputs={len(labels)}:duration=longest:normalize=0[sx]")
+    flt.append(f"[sx]apad=whole_dur={total:.3f}[sfxpad]")
+    out = work / f"{ep}_sfxtrack.wav"
+    subprocess.run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error"] + ins +
+                   ["-filter_complex", ";".join(flt), "-map", "[sfxpad]",
+                    "-c:a", "pcm_s16le", str(out)], check=True)
+    return out
+
+
 def mix_all(ep: str, h3_gain=0.35, bgm_gain=0.12, narr_gain=0.50,
-            target_lufs=-16.0, use_bgm=True, use_narr=True):
+            target_lufs=-16.0, use_bgm=True, use_narr=True, use_sfx=True):
     work = D / "runs" / ep / "audio_mix"
     work.mkdir(parents=True, exist_ok=True)
 
@@ -158,6 +191,7 @@ def mix_all(ep: str, h3_gain=0.35, bgm_gain=0.12, narr_gain=0.50,
     tts = D / "runs" / ep / "audio_new" / f"{ep}_mixed.wav"
     bgm = D / "assets" / "bgm" / f"{ep}_bgm.wav"
     narr = build_narration_track(ep, work) if use_narr else None
+    sfx = build_sfx_track(ep, work) if use_sfx else None
 
     ins, flt, labels = [], [], []
     idx = 0
@@ -183,6 +217,10 @@ def mix_all(ep: str, h3_gain=0.35, bgm_gain=0.12, narr_gain=0.50,
         i = add(narr)
         flt.append(f"[{i}:a]volume={narr_gain}[n]")
         labels.append("[n]")
+    if sfx and sfx.exists():
+        i = add(sfx)
+        flt.append(f"[{i}:a]volume=1.0[s]")
+        labels.append("[s]")
 
     flt.append(f"{''.join(labels)}amix=inputs={len(labels)}:duration=longest:normalize=0[a]")
 
@@ -225,9 +263,10 @@ def main():
     ap.add_argument("--lufs", type=float, default=-16.0)
     ap.add_argument("--no-bgm", action="store_true")
     ap.add_argument("--no-narration", action="store_true")
+    ap.add_argument("--no-sfx", action="store_true")
     args = ap.parse_args()
     mix_all(args.ep, args.h3_gain, args.bgm_gain, args.narr_gain,
-            args.lufs, not args.no_bgm, not args.no_narration)
+            args.lufs, not args.no_bgm, not args.no_narration, not args.no_sfx)
     return 0
 
 

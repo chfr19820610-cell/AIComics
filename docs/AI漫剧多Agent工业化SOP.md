@@ -2438,3 +2438,337 @@ not chibi, realistic proportional anatomy, mature anime proportions
 4. **封面/定妆照安排在 P6 结束后** —— 并行是纯粹的自伤
 5. **不要相信「单张 8 分钟」的容量估算** —— 热身后的 91 秒才是真实数字
 
+
+---
+
+## 28. 音频：全季 93% 静音的根因与补救（2026-11-22 发现）
+
+### 28.1 事故：12 集有声占比只有 3.9%–11.8%
+
+用 `silencedetect=noise=-40dB:d=0.5` 逐集测量，成片的有声部分：
+
+| 集 | 总时长 | 有声 | 占比 |
+|---|---|---|---|
+| E01 | 203.7s | 10.3s | **5.0%** |
+| E02 | 207.2s | 11.5s | **5.5%** |
+| E03 | 199.5s | 20.5s | 10.2% |
+| E04 | 206.5s | 8.1s | **3.9%** |
+| E05 | 196.6s | 23.1s | 11.7% |
+| E06–E12 | — | — | **4.3%–11.8%** |
+
+**平均 93% 的时间是完全静音。** 抖音/小红书这类平台极度依赖声音，
+这个状态不可交付。
+
+### 28.2 根因：H3 是「联合视频+音频」模型，我们只解了视频分支
+
+模型不是无声的。证据链：
+
+```
+models/config.json
+  "tasks": ["t2va", "fl2va"]                          ← t2va = text → Video + Audio
+  "sigma_shift_scales": {"video": 12.0, "audio": 3.0}  ← 音频有独立调度
+
+src/minimax_h3_mlx/pipeline.py:1
+  """The MiniMax-H3 text/keyframe -> video+audio pipeline in MLX"""
+
+去噪循环（runner.py）
+  video_pred, audio_pred = dit(video_rows, audio_rows, ...)  ← 音频一直在参与去噪
+```
+
+而解码被一个默认关闭的开关挡住了：
+
+```python
+# src/h3stream/config.py:55
+decode_audio: bool = False
+
+# src/h3stream/cli.py:41
+decode_audio=args.audio,        # 需要显式 --audio
+
+# src/h3stream/runner.py:414
+if request.decode_audio:        # 不开就跳过
+    audio, sample_rate = decode_audio_rows(...)
+save_mp4(..., audio=audio, ...) # audio=None → 无声 mp4
+```
+
+**840 镜每一次都在去噪音频，只因为最后没加 `--audio`，全部扔掉了。**
+
+### 28.3 补救：从 checkpoint 抢救（不用重跑生成）
+
+**好消息**：`audio_rows` 完整保存在每个 checkpoint 里，
+
+```
+runs/p6_E07_S39/latents-step-0001.npz
+  键: ['request_sha256', 'completed_step', 'video_rows', 'audio_rows']
+  audio_rows: shape=(244, 32)  ← 音频 latent 完整
+```
+
+**833 个 run 目录、9.7G 全在**，所以只需 decode + 重建，不必重跑 6 天。
+
+**实现**：`scripts/rescue_audio.py`（单镜）与 `scripts/batch_rescue_audio.py`（批量）
+
+```bash
+cd tools/minimax-h3-stream-mac
+.venv/bin/python /Users/eric/Desktop/hermes/AlComics/scripts/batch_rescue_audio.py --episode E01
+```
+
+**实测速度：2.3 秒/镜**（一次加载 audio VAE 后批量解码，840 镜约 32 分钟）。
+
+**两个必须注意的坑**：
+1. **必须用 h3stream 的 venv** —— `AlComics/.venv` 没有 mlx
+2. **必须传 mlx array 给 `decode_audio_rows`** —— 传 numpy 会在
+   `.astype(mx.float32)` 落到 numpy 实现上，报
+   `Cannot interpret 'mlx.core.float32' as a data type`
+   （`mx.array(audio_np.astype(np.float32))`）
+
+### 28.4 诚实评估：抢救出的音频是什么质量？
+
+做了对照实验（频谱 + 包络），结论要如实说：
+
+| 镜头 | 频谱重心 | 低频<250Hz | 包络 CV | 频谱图观感 |
+|---|---|---|---|---|
+| E12/S70 睁眼特写（安静） | 2896Hz | 7% | 0.14 | 0–15kHz 全频段均匀 |
+| E08/S09 闪电柱从天而降 | **1311Hz** | **28%** | 0.11 | 同样均匀，低频略强 |
+| E08/S10 雷劈头顶 | 3668Hz | 18% | 0.14 | 均匀 |
+| E08/S17 第二道雷砸胸口 | 2923Hz | 13% | **0.59** | **有垂直瞬态条纹** |
+
+**结论（修正我最初的乐观判断）**：
+- ✅ **确实有音频、有语义倾向**（闪电镜头低频 28% vs 安静镜头 7%）
+- ✅ **有事件感**（雷砸胸口 CV 0.59 vs 其他 0.11–0.14）
+- ❌ **但音质是“宽频噪声纹理”，不是可辨识的雷声/环境音**
+- ❌ 当不了精准音效
+
+**定性**：**可用作「氛围底噪/静音填充层」，不能当音效。**
+
+### 28.5 为什么音质是噪声？——prompt 里一句声音都没写
+
+对比 MiniMax-H3 官方的 Foley 配方
+（[comfyui-minimax-h3-audio-T8 / H07_FOLEY_USAGE.md](https://github.com/T8mars/comfyui-minimax-h3-audio-T8/blob/main/docs/H07_FOLEY_USAGE.md)），
+它的 prompt 是这样写的：
+
+> 一段连续镜头，杯中持续注水；约3.5秒关闭水龙头，水声停止，随后轻放杯子。
+> 只生成与画面同步的自然水流声、关闭龙头的轻响和杯子接触声。
+> 不要对白、人声、笑声、音乐或电流杂音。
+
+**带时间点的声音事件描述** + **明确的排除项**。
+
+而我们的 840 条 prompt 全是纯画面的，例如 E12/S70：
+
+```
+... Medium shot of urgent push-in, Lin Zhao opening his eyes in darkness,
+gaze sharp as a blade, dramatic low light, intense mood
+```
+
+**没有任何一句提到“该有什么声音”。** 模型只能按画面语义自由补，
+于是补出了泛泛的宽频噪声。
+
+### 28.6 声音层架构（必须写进 prompt 的四层）
+
+参考 [sound-design-to-prompt](https://github.com/NeverSight/skills_feed/blob/main/data/skills-md/khanhhuyenngo985-sys/character-scene-design-skills/sound-design-to-prompt/SKILL.md)：
+
+```
+声音设计提示词 = 音效层 20% + 环境音层 40% + 质感层 20% + 空间层 20%
+```
+
+| 层 | 占比 | 内容 | 示例关键词 |
+|---|---|---|---|
+| 主体音 | 10-20% | 角色动作、对白 | footsteps, breathing, clothing rustle |
+| **Foley** | 15-25% | 现场材质交互 | blade drawn, chain rattle, water splash |
+| **环境音** | 35-50% | 场景背景 | wind through bamboo, distant stream, temple bell |
+| **质感层** | 10-20% | 情绪底噪 | tension drone, sub-bass rumble, dark hum |
+| 空间混响 | 5-15% | 空间大小 | natural reverb, open space, cathedral echo |
+
+### 28.7 动态音效：雷声/闪电/剑击怎么写
+
+**这是「动态音效」的正解**——不是加 BGM，而是**带时间点的声音事件**。
+
+**反面**（我们原来的写法）：
+```
+Lightning pillar striking vertically from cloud belly, lighting the scorched ground
+```
+
+**正面**（按 H07 配方改写）：
+```
+[画面] Low-angle rapid push toward a purple lightning pillar striking from cloud belly
+[声音] a colossal thunderclap timed with the strike, low-frequency rumble rolling
+        across the scorched ground, crackling electric discharge around the pillar,
+        debris and dust settling afterwards
+[排除] no dialogue, no human voice, no music, no continuous drone
+[时间] thunder hits at 0.3s, rumble decays over 2.4s
+```
+
+**修仙题材的动态音效清单**：
+
+| 动作 | 声音描述 | 关键词 |
+|---|---|---|
+| 雷劈 | 炸裂 + 低频滚雷 | thunderclap, low-frequency rumble, crackling discharge |
+| 剑出鞘 | 金属摩擦 + 破空 | blade rasp, metallic scrape, whoosh |
+| 剑气 | 高频切割 + 空气撕裂 | blade slice, air tear, high-frequency hiss |
+| 锁链 | 铁链碰撞 | chain rattle, heavy links clashing |
+| 灵石炸裂 | 玻璃碎裂 + 能量爆 | glass shatter, crystalline burst, energy pop |
+| 妖兽吼 | 低频兽吼 | guttural beast roar, low-frequency growl |
+| 脚步 | 石阶/泥土 | footsteps on stone, gravel crunch |
+| 风 | 竹林/崖边 | wind through bamboo, howling cliff wind |
+
+**注意**：不同场景的情绪质感要克制。修仙不要做成好莱坞战斗片——
+**留白是这类题材的朋友**（胡金铨配方：`silence 60%, natural sound 30%, occasional bell 10%`）。
+
+### 28.8 旁白：加不加、怎么加
+
+**结论：加，但要克制；且旁白不是用来填静音的，是用来补叙事的。**
+
+| 用途 | 该加吗 | 说明 |
+|---|---|---|
+| 填补静音 | ❌ | 那是音效/环境音/底噪的活 |
+| 交代时间跳跃 | ✅ | “三年后” |
+| 交代内心独白 | ✅ | 林昭的话外音 |
+| 交代设定/世界观 | ⚠️ 少用 | 容易变成说教 |
+| 复述台词 | ❌ | 纯冗余 |
+
+**技术实现**：项目已有 piper TTS（`local_piper_tts`，语音 `zh_CN-chaowen-medium`，
+CC0 可商用），旁白与台词走同一条 TTS 链路，只是：
+- 独立音色（或同音色降调）
+- 混音时**压到 -18~-22 dB**（台词约 -12 dB），让旁白退到叙事层
+- 旁白段落的画面不需要说话口型
+
+**漫剧旁白密度建议**：每集 2–4 句，只在「画面无法自证」的地方出现。
+xianxia-12 现有 161 句台词全是角色对白，**旁白 0 句**——这解释了为什么
+观众会觉得信息跳跃。
+
+### 28.9 缺口与行动清单
+
+| 缺口 | 现状 | 行动 |
+|---|---|---|
+| 原生音频未解码 | 840 镜音频在 checkpoint，未使用 | ✅ 已写抢救脚本，2.3s/镜 |
+| prompt 无声层 | 840 条全缺 | 新项目必写；老项目靠后期补 |
+| 无 BGM | 无任何背景音乐 | 需引入音乐层（可 AI 生成） |
+| 无精准音效 | H3 只给噪声纹理 | 音效库 or 重生成带声音描述 |
+| 无旁白 | 0 句 | 可 TTS 补，每集 2-4 句 |
+| 混音链路 | 只有 TTS 单轨 | 需建「台词+环境+音效+BGM+旁白」多轨混音 |
+
+**优先级**：
+1. **抢救原生音频当氛围垫**（32 分钟，成本最低，立刻消除 93% 静音）
+2. **加 BGM 层**（AI 生成或曲库）
+3. **关键镜补动态音效**（雷劈/剑击等，可后期贴）
+4. **加旁白**（TTS）
+5. **新项目改 prompt**（写足四层声音）
+
+### 28.10 参考：导演台类项目（2026-11-22 调研）
+
+| 项目 | 定位 | 与本项目的关系 |
+|---|---|---|
+| [wumao-short-drama-suite](https://github.com/qq154051541/wumao-short-drama-suite) | 中文短剧导演技能套装（1 总控 + 10 子技能），明确支持 **MiniMax-H3**，含 **sd-xuanhuan-engine**（玄幻）、**sd-qc-engine**（质检），内置可安装的**导演台**（生产看板/逐镜批注/待办/按版本签审/文字分镜节奏预演） | **最贴合**。其「立项→剧本→资产→分镜→投喂稿→质检→导演台审阅」流程与本 SOP 高度重合，可对照补强 |
+| [ComfyUI-Full-Director（闲兔H3全功能导演台）](https://github.com/xiantuhenlan/ComfyUI-Full-Director) | ComfyUI 插件，四工作台（漫剧/短剧、角色替换、H3-IMAGE、数字人 V2），漫剧工作台有 **音频 VAE** 接口，**“原音频编码进音视频潜空间并固定音频流”** | **技术印证**：再次证明 H3 原生带音频；其「数字人 V2 含音轨编辑」可作为多轨混音的界面参考 |
+| [lingzhi-director-console](https://github.com/JundongG/lingzhi-director-console) | 灵智导演台：面向 AI 视频生产的导演工作台 | 待细看 |
+
+**已确认的关键结论**：两个 H3 相关项目都暴露了**音频 VAE** 接口 —— 
+H3 原生带音频这件事不是我们理解错了，是我们**没启用**。
+
+
+### 28.11 五层音频架构（2026-11-22 全季落地）
+
+最终采用的混音结构（`scripts/mix_all_audio.py`）：
+
+| 层 | 内容 | 音量 | 来源 |
+|---|---|---|---|
+| 1 | **BGM** | 0.12 | `gen_bgm.py` 程序化生成（五声音阶+ADSR+混响） |
+| 2 | **H3 原生音频** | 0.35 | 从 run checkpoint 抢救的 `audio_rows` 解码 |
+| 3 | **TTS 台词** | 1.00 | `batch_piper`（zh_CN-chaowen-medium） |
+| 4 | **旁白** | 0.50 | `gen_narration.py`（同 TTS 引擎） |
+| 5 | **动态音效** | 0.22-0.42 | `gen_sfx.py` 程序化生成 + `match_sfx.py` 关键词匹配 |
+
+**后处理链**：`amix(normalize=0)` → `acompressor 3:1` → **两遍** `loudnorm` → `-t` 锁定时长
+
+### 28.12 为什么必须「先压缩再 loudnorm」
+
+实测 E01 premix：
+
+```
+input_i  = -19.97 LUFS
+input_tp =  -2.16 dB     ← 峰值仅剩 1.8dB 余量
+input_lra=  22.70 LU     ← 动态范围过大
+target_offset = 3.60     ← 还差 3.6dB
+output_i = -19.60        ← 被 TP=-1.5 限死，提不上去
+```
+
+**直接 loudnorm 无效**：想提升平均响度就必顶穿峰值。必须先 `acompressor=threshold=-18dB:ratio=3`
+把峰值收下来（attack 5ms / release 150ms 不产生"抽气"感），再 loudnorm 才能一步到位。
+
+**最终成果**：12 集 LUFS **-15.1 ~ -17.7**（平台标准 -14~-16），LRA **9.2 ~ 11.6**。
+
+### 28.13 程序化音频：为什么自己做而不是找现成资源
+
+| 方案 | 结果 |
+|---|---|
+| Pixabay 音乐 | **HTTP 403**（反爬），无法程序化下载 |
+| 爱给网 / 500Audio | 需注册，商用授权需逐条核对 |
+| MiniMax Music API | 需付费 key |
+| **程序化合成** | ✅ 版权 100% 自有、时长/情绪/强度全可控、零外部依赖 |
+
+**两个生成器**（纯 numpy，无额外依赖）：
+- `gen_bgm.py` —— 五声音阶 + 三声部（drone/拨弦/泛音）+ ADSR + 多抽头混响，三情绪 mystic/epic/somber
+- `gen_sfx.py` —— 7 种瞬态音效：thunder / sword_draw / sword_hit / chain / shatter / beast_roar / footstep
+
+**频谱验证**（不能只听"有没有声"，要看结构）：
+
+| 音效 | 频谱特征 | 判定 |
+|---|---|---|
+| thunder | 全频 + 强瞬态 | ✅ |
+| sword_hit | **清晰金属谐波线** | ✅ |
+| chain | **7 次离散碰撞条** | ✅ |
+| shatter | 多个碎裂脉冲 | ✅ |
+| beast_roar | 低频调制波浪 | ✅ |
+| footstep | 初版 85Hz 能量被切光（LUFS -70） | ❌→改 110+320Hz 后 ✅ |
+
+**BGM 频谱**：epic 多声部持续、mystic 稀疏点状、somber 极低频 —— 三情绪差异明显，不是噪声。
+
+### 28.14 音效匹配：关键词 + 间隔约束
+
+`match_sfx.py` 按 prompt 正则匹配，**优先级**：
+`thunder > beast_roar > shatter > sword_hit > sword_draw > chain > footstep`
+
+**关键：必须有最小间隔**，否则连续轰炸成噪音：
+
+```python
+MIN_GAP = {"thunder": 7.0, "beast_roar": 6.0, "shatter": 3.0,
+           "sword_hit": 2.0, "sword_draw": 3.0, "chain": 2.5, "footstep": 1.5}
+```
+
+**实测效果**：无间隔约束 229 个事件（E08 单个 45 个雷声）→ 加约束后 **177 个**
+（E08 降到 18 个雷声），密度合理。
+
+全季分布：E01 5 个（开场被欺负，安静）→ E08 23 个（以雷炼剑，密集）。
+
+### 28.15 两个必须记住的测量陷阱
+
+**① EBU R128 对 <400ms 的音频测不准**
+`footstep` 实测 `LUFS -70`，但 `volumedetect` 显示 `mean=-20.7dB / max=-1.4dB` —— 完全正常。
+**短音效一律用 volumedetect 判断，不要信 ebur128。**
+
+**② alignment 可能被后续重跑覆盖**
+E01 的 `alignment.json` 报 **206.54s**，而成片实际 **203.71s**（差 2.83s）。
+原因是最早的 `align_episode.py` 被 `--help` 误触发覆盖后，后续 batch 又重跑了一次。
+**混音/合成的 total 必须以成片 mp4 实测时长为准**，否则音轨比画面长导致音画不同步。
+
+### 28.16 全季音频修复最终战绩
+
+| 指标 | 修复前 | 修复后 |
+|---|---|---|
+| 有声占比（12 集均值） | **7.1%** | **100%** |
+| 单集最低 | 3.9%（E04） | 100% |
+| 音频格式 | mono 7kb/s 22050Hz | **stereo 129kb/s 44100Hz** |
+| LUFS | -13.8~-15.0（靠少量台词撑） | **-15.1~-17.7**（均衡） |
+| 音轨层数 | 1（仅台词） | **5**（BGM+H3+台词+旁白+音效） |
+
+**新增脚本 8 个**：rescue_audio / batch_rescue_audio / gen_bgm / gen_sfx /
+match_sfx / gen_narration / mix_all_audio / resynth_episode
+
+**原版保留**：`assets/{EP}/{EP}_H3_REAL_silent.mp4`（无声版，可对比）
+
+### 28.17 仍未解决的音频局限（如实记录）
+
+1. **H3 原生音频是宽频噪声纹理**，不是精准音效 —— 它提供"环境底垫"而非"事件声音"
+2. **新项目必须在 prompt 里写声音**（§28.7），本季 840 条 prompt 全是纯画面的，
+   所以 H3 音频只能当底垫，精准音效靠后期程序化补
+3. **E01 有 13 镜无 H3 音频**（S01-S13 属于 11-15 的 P4 批次，run 目录未保留 checkpoint），
+   已用静音+BGM 覆盖，那 13 镜只有 BGM 和台词
+4. **程序化 BGM/音效不能替代专业配乐**：够用、可控、无版权风险，但音色较朴素
