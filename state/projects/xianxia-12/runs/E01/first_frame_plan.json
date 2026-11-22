@@ -1,12 +1,12 @@
 {
  "S01": {
   "type": "env",
-  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/e01_s01_env_00001_.png",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/projects/xianxia-12/assets/E01/keyframes/gate.png",
   "reason": "gate"
  },
  "S02": {
   "type": "env",
-  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/e01_s02_court_00001_.png",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/projects/xianxia-12/assets/E01/keyframes/court.png",
   "reason": "court"
  },
  "S03": {
@@ -26,12 +26,12 @@
  },
  "S06": {
   "type": "env",
-  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/e01_s02_court_00001_.png",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/projects/xianxia-12/assets/E01/keyframes/court.png",
   "reason": "court"
  },
  "S07": {
   "type": "env",
-  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/e01_s02_court_00001_.png",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/projects/xianxia-12/assets/E01/keyframes/court.png",
   "reason": "court"
  },
  "S08": {
@@ -56,7 +56,7 @@
  },
  "S12": {
   "type": "env",
-  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/e01_s01_env_00001_.png",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/projects/xianxia-12/assets/E01/keyframes/gate.png",
   "reason": "gate"
  },
  "S13": {
@@ -91,7 +91,7 @@
  },
  "S19": {
   "type": "env",
-  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/e01_s02_court_00001_.png",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/projects/xianxia-12/assets/E01/keyframes/court.png",
   "reason": "court"
  },
  "S20": {
@@ -156,7 +156,7 @@
  },
  "S32": {
   "type": "env",
-  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/e01_s02_court_00001_.png",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/projects/xianxia-12/assets/E01/keyframes/court.png",
   "reason": "court"
  },
  "S33": {
@@ -266,7 +266,7 @@
  },
  "S54": {
   "type": "env",
-  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/e01_s02_court_00001_.png",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/projects/xianxia-12/assets/E01/keyframes/court.png",
   "reason": "court"
  },
  "S55": {
@@ -296,7 +296,7 @@
  },
  "S60": {
   "type": "env",
-  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/e01_s02_court_00001_.png",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/projects/xianxia-12/assets/E01/keyframes/court.png",
   "reason": "court"
  },
  "S61": {
@@ -336,7 +336,7 @@
  },
  "S68": {
   "type": "env",
-  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/e01_s02_court_00001_.png",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/projects/xianxia-12/assets/E01/keyframes/court.png",
   "reason": "court"
  },
  "S69": {
@@ -346,7 +346,7 @@
  },
  "S70": {
   "type": "env",
-  "path": "/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output/e01_s01_env_00001_.png",
+  "path": "/Users/eric/Desktop/hermes/AlComics/state/projects/xianxia-12/assets/E01/keyframes/gate.png",
   "reason": "gate"
  }
 }

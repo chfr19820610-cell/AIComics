@@ -26,11 +26,31 @@ from pathlib import Path
 
 D = Path("/Users/eric/Desktop/hermes/AlComics/state/projects/xianxia-12")
 CEL = Path("/Users/eric/Desktop/hermes/AlComics/state/comfyui_real_output")
-ENV_IMGS = {
-    # 场景 → ComfyUI 生成的环境图
-    "gate": CEL / "e01_s01_env_00001_.png",      # 山门外景
-    "court": CEL / "e01_s02_court_00001_.png",   # 演武场
+# 环境图：优先用 assets/{ep}/keyframes/*.png（每集自己的场景图），
+# 找不到再退回 ComfyUI 输出目录里带该集前缀的图。
+# 这样 E02-E12 只要往 keyframes/ 放图就能复用本脚本，无需改代码。
+ENV_KEYWORDS = {
+    "gate": r"mountain gate|sea of clouds|Qingming Sword Sect gate|pull back",
+    "court": r"training ground|training courtyard|stone arena|bluestone (courtyard|training)",
+    "hall": r"corridor|great hall|inner hall|main hall",
+    "altar": r"altar|sacrificial|ritual platform",
 }
+
+
+def find_env_image(ep: str, scene_key: str):
+    """找该集该场景的环境图：先查 keyframes/，再查 ComfyUI 输出。"""
+    kf = D / "assets" / ep / "keyframes"
+    if kf.exists():
+        for pat in (f"*{scene_key}*.png", f"{ep.lower()}_{scene_key}*.png"):
+            hits = sorted(kf.glob(pat))
+            if hits:
+                return hits[-1]
+    # 回落到 ComfyUI 输出（E01 的历史图）
+    for pat in (f"{ep.lower()}_*{scene_key}*.png", f"*{scene_key}*.png"):
+        hits = sorted(CEL.glob(pat))
+        if hits:
+            return hits[-1]
+    return None
 
 # 角色 → 定妆照（取最新的 cel_v2_*）
 CHAR_KEYS = {
@@ -71,13 +91,13 @@ def pick(ep: str):
         t = prompts.get(sid, "")
 
         # 1) 环境镜优先（环境图）
-        env_hit = None
-        for pat, key in ENV_PATTERNS:
+        for key, pat in ENV_KEYWORDS.items():
             if re.search(pat, t, re.I):
-                env_hit = ENV_IMGS.get(key)
-                if env_hit and env_hit.exists():
-                    plan[sid] = {"type": "env", "path": str(env_hit), "reason": key}
-                    break
+                img = find_env_image(ep, key)
+                if img:
+                    plan[sid] = {"type": "env", "path": str(img), "reason": key}
+                # 环境镜找不到专属图时，落到下面的角色/无首帧逻辑
+                break
         if sid in plan:
             continue
 
