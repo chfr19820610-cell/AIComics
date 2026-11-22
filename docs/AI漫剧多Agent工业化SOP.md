@@ -2772,3 +2772,157 @@ match_sfx / gen_narration / mix_all_audio / resynth_episode
 3. **E01 有 13 镜无 H3 音频**（S01-S13 属于 11-15 的 P4 批次，run 目录未保留 checkpoint），
    已用静音+BGM 覆盖，那 13 镜只有 BGM 和台词
 4. **程序化 BGM/音效不能替代专业配乐**：够用、可控、无版权风险，但音色较朴素
+
+---
+
+## 29. E01 重制：从「3D CG 灾难」到「赛璐璐稳定」（2026-11-22）
+
+### 29.1 旧版为什么不可接受
+
+抽帧检查旧 E01 成片：
+
+| 帧 | 内容 | 判定 |
+|---|---|---|
+| 5s | 一个水坑的俯视特写 | ❌ 平淡，没有宗门气势 |
+| 30s | 人物侧脸特写，皮肤有高光/次表面散射质感 | ❌ **纯 3D CG，不是动漫** |
+
+**验收里报的「动漫率 59%」严重失真**——抽帧看到的是 3D CG。
+**教训：动漫率这类自动指标不能替代抽帧目检，尤其人物特写必须亲眼看。**
+
+### 29.2 三个根因
+
+1. **prompt 里有 `realistic proportional anatomy` / `mature anime proportions`**
+   —— 这些词把模型推向写实。SOP §27 已记录「mature anime proportions 曾推向写实」，
+   但旧 prompt 里还在用。
+2. **没有任何角色外貌定义**——prompt 只写 `Lin Zhao` / `Zhao Qian` 两个名字，
+   模型每次按自己理解画，跨镜必然漂移（赵乾红袍→白衣、林昭深衣→绿衣）。
+3. **文生视频无锚定**——纯 t2v 每镜独立生成，风格和人物都不可控。
+
+### 29.3 重制方案（已验证有效）
+
+**第一步：角色先定义死**
+
+`assets/characters/characters_v2.json` 定义 6 个角色，每个含：
+- 中英文名、role、age、identity
+- `appearance`（build/hair/eyes/face/mark）
+- `costume`（robe/belt/prop）
+- `prompt_h3`（给 H3 用的英文描述）
+- `prompt_sdxl`（给定妆照用的 tag 式描述）
+- `avoid`（明确不要的元素）
+
+**关键：`mark` 字段**——林昭的「锁骨下方暗金色锁链纹」是贯穿全季的视觉锚点，
+写进档案才能保证每镜都有。
+
+**第二步：ComfyUI 出定妆照，但不指望它 100% 听话**
+
+用 `gen_char_from_bible.py`（读 characters_v2.json）+ SDXL + anime-cel-shaded LoRA
+出 1024×768 横版定妆照（h3stream fl2va 的正确规格）。
+
+**实测结论**：
+- ✅ **风格稳定**：赛璐璐 + 粗描边，6 个角色风格一致
+- ✅ **脸和发型好**：林昭冷峻、赵乾傲慢、老墨白发长须都到位
+- ❌ **服装控制弱**：写了 `patched, worn, torn` 仍画成整片白袍；
+  `clay water basin`、`gold chain rune` 都没画出来
+
+**所以**：定妆照的作用是**锁定脸和风格**，不是锁定服装细节。
+服装靠 H3 的 prompt 描述补。
+
+**第三步：fl2va 链式生成（但场景切换点例外）**
+
+```
+S01 山门外景 → 用 ComfyUI 环境图 e01_s01_env 作首帧
+S02 演武场   → 用 ComfyUI 演武场图 e01_s02_court 作首帧（场景切换！）
+S03–S70      → 每镜首帧 = 上一镜末帧（同场景链式承接）
+```
+
+### 29.4 致命陷阱：场景切换点不能用链式承接
+
+**第一次尝试**：S02 也接 S01 末帧。
+**结果**：S02 本该切到演武场，画面却仍是山门云海，只多了一道巨大的水柱。
+
+**根因**：fl2va 的像素条件锚定第 0 帧，模型会**极力保持场景一致**——
+这正好是它的优点（同场景内角色不漂），也是缺点（换场景时它不肯换）。
+
+**修正**：场景切换点必须给**独立的环境图**作首帧。
+同场景内部才用「上镜末帧」。
+
+**判断依据**：看 prompt 是不是 `Environment shot` / `Wide shot of XXX场地`，
+或者剧本上明确的场景变更点。
+
+### 29.5 第二个致命陷阱：ComfyUI 必须停
+
+**现象**：生成到 S04 时，每步耗时从 72s 涨到 **180s**（慢 2.5 倍），单镜从 12 分钟变 24.6 分钟。
+
+**根因**：ComfyUI（PID 94073）仍占 1027MB 常驻内存，与 h3stream 抢内存带宽。
+停掉 ComfyUI 后：
+- 内存 free 从 60% → **85%**
+- 每步从 180s → **72.5s**
+- swap free 从 0 → 1672MB
+
+**纪律**：出完定妆照/封面后**立刻停 ComfyUI**，不要在 H3 生成期间留着它。
+SOP §24.9 写过「不可并行」，这次是又一个实证（而且是同一个进程残留导致的）。
+
+### 29.6 第三个陷阱：run 目录残留导致硬失败
+
+**现象**：改完 prompt 后重跑同一镜，报
+`h3stream: error: existing run state belongs to a different request` 直接退出。
+
+**根因**：`runs/e01v2_S02/state.json` 里存着上一次的 request 指纹，
+prompt/首帧变了就对不上，h3stream 拒绝复用。
+
+**修正**：脚本生成前先 `rm -rf runs/e01v2_$SID`。
+
+### 29.7 prompt 三段式结构（已验证能压住 3D CG）
+
+```
+[风格段] 2d anime, flat cel shading, bold black outlines, hand-drawn animation,
+         Japanese anime style, xianxia wuxia, animation frames,
+[内容段] 镜头类型 + 角色完整锚定 + 动作 + 光线 + 情绪
+[声音段] Sound: <具体声音事件>. No music, no continuous drone, no dialogue.
+```
+
+**三条硬规则**：
+1. **风格词必须在最前**（H3 对 prompt 前段注意力更强）
+2. **角色首次出现用长描述，之后用短描述**——全部用长描述会挤占注意力
+3. **绝不出现 `realistic` / `photorealistic` / `mature anime proportions`**
+
+**Q 版诱导词替换表**（SOP §26 的落地版，`rewrite_e01_prompts.py` 里内置）：
+
+| 禁用 | 替换 |
+|---|---|
+| deformed | pressed |
+| squeezed | gripped |
+| grimace | tight expression |
+| distorted | tense |
+| snicker | exchange a quiet mocking look |
+| sneer | cold look |
+| smirk | faint cold smile |
+
+### 29.8 改写成 v2 后新增的三个脚本
+
+| 脚本 | 作用 |
+|---|---|
+| `gen_char_from_bible.py` | 读 characters_v2.json 批量出定妆照（ComfyUI） |
+| `rewrite_e01_prompts.py` | 旧 prompt → 加角色锚定 + 声音描述 + 去 Q 版词，含自检 |
+| `gen_e01_v2_chain.sh` | fl2va 链式生成（场景切换点用独立首帧 + 自动清 run） |
+
+### 29.9 实测对比（同一镜 S16「捏下巴」）
+
+| | 旧版 | v2 |
+|---|---|---|
+| 风格 | 3D CG，皮肤有次表面散射 | **2D 赛璐璐 + 粗描边** |
+| 角色一致性 | 每镜不同人 | **与定妆照同一张脸**（fl2va 锚定） |
+| Q 版 | 有（`deformed` 触发） | 无（已替换该词） |
+| 音频 | 无 | **有**（`--audio` + aac stereo） |
+
+### 29.10 单镜耗时基线（重要，用于排期）
+
+| 配置 | 每步 | 单镜 |
+|---|---|---|
+| **H3 独占 + fl2va + audio** | **72.5s** | **12 分钟** |
+| H3 与 ComfyUI 并行 | 180s | 24.6 分钟 |
+| 无 fl2va 无 audio（旧） | 69-72s | 11.3 分钟 |
+
+**fl2va + audio 的代价约 +5%（72.5 vs 69）**，而不是之前以为的 +35%。
+之前那个 +35% 是在内存紧张环境下测的，不可作为基线。
+

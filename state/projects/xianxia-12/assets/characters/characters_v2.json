@@ -1,0 +1,157 @@
+{
+  "_meta": {
+    "project": "xianxia-12",
+    "version": "2.0",
+    "created": "2026-11-22",
+    "purpose": "E01 重制：先把角色定义死，再让 H3 逐镜复用，避免跨镜漂移",
+    "style_global": "2d anime, flat cel shading, bold black outlines, hand-drawn animation, Japanese anime style, xianxia wuxia, animation frames",
+    "style_banned": [
+      "realistic",
+      "photorealistic",
+      "3d",
+      "cgi",
+      "render",
+      "mature anime proportions（曾推向写实，见 SOP §27）"
+    ]
+  },
+  "characters": {
+    "linzhao": {
+      "name_cn": "林昭",
+      "name_en": "Lin Zhao",
+      "role": "protagonist",
+      "age": 17,
+      "identity": "青冥剑宗外门杂役，实际身负九道锁的封印者",
+      "appearance": {
+        "build": "清瘦，少年身量，肩背挺拔",
+        "hair": "黑色长发，用一根旧麻绳随意束在脑后，额前有几缕碎发",
+        "eyes": "深褐近黑，平时低垂，抬眼时极冷",
+        "face": "轮廓清峻，颧骨略高，唇薄，表情克制",
+        "mark": "锁骨下方隐约可见一道暗金色锁链纹路（贯穿全季的关键视觉锚点）"
+      },
+      "costume": {
+        "robe": "洗到发白的粗布短打，灰白色，袖口和膝盖有补丁",
+        "belt": "深蓝旧布带，随意系着",
+        "shoes": "草鞋，沾泥",
+        "prop": "无（杂役不配剑）"
+      },
+      "temperament": "沉默、隐忍，被欺辱时目光不闪",
+      "prompt_h3": "Lin Zhao, a lean 17-year-old male cultivator, black hair tied back with a rough hemp cord, loose strands over his brow, deep dark eyes lowered, clean sharp facial features, faint gold chain rune visible below his collarbone, wearing a faded grey-white coarse linen short robe with patches at the cuffs and knees, dark blue cloth belt, straw sandals",
+      "prompt_sdxl": "1boy, solo, lean young male, 17 years old, long black hair tied back with a rough cord, sharp cold dark eyes, faint gold chain rune glowing on his bare chest below collarbone, torn patched grey-white coarse linen short robe, sleeves rolled up, dirty hem, dark blue rope belt, straw sandals, no jewelry, plain humble servant look, simple flat background",
+      "avoid": [
+        "silk robe",
+        "jewelry",
+        "earrings",
+        "flowing wide sleeves",
+        "noble look"
+      ]
+    },
+    "zhaoqian": {
+      "name_cn": "赵乾",
+      "name_en": "Zhao Qian",
+      "role": "antagonist",
+      "age": 19,
+      "identity": "青冥剑宗外门首席弟子，出身赵氏旁支",
+      "appearance": {
+        "build": "高挑，肩宽，架势张扬",
+        "hair": "黑色高马尾，用银环扣住",
+        "eyes": "狭长，眼尾上挑，惯于俯视",
+        "face": "英俊但刻薄，嘴角常挂冷笑"
+      },
+      "costume": {
+        "robe": "绯红色锦缎弟子袍，滚金边，腰束玉带",
+        "belt": "白玉带扣",
+        "prop": "腰间佩剑，剑鞘镶铜"
+      },
+      "temperament": "倨傲、以羞辱弱者为乐",
+      "prompt_h3": "Zhao Qian, a tall 19-year-old male cultivator, black hair in a high ponytail fastened with a silver ring, narrow upturned eyes, handsome but cruel face with a cold sneer, wearing a crimson brocade sect disciple robe with gold trim, jade belt buckle, bronze-mounted sword at his waist",
+      "prompt_sdxl": "1boy, solo, tall young male, 19 years old, black high ponytail with silver ring, narrow sharp upturned eyes, cruel handsome face, cold sneer, crimson brocade ancient chinese sect disciple robe with gold trim, jade belt, bronze sword at waist, simple background",
+      "avoid": [
+        "humble posture",
+        "patched clothes"
+      ]
+    },
+    "disciple_a": {
+      "name_cn": "弟子甲",
+      "name_en": "Disciple A",
+      "role": "ensemble",
+      "age": 18,
+      "identity": "外门弟子，围观起哄者",
+      "appearance": {
+        "build": "中等身材",
+        "hair": "黑发束冠",
+        "face": "普通，带讥笑"
+      },
+      "costume": {
+        "robe": "灰蓝色弟子袍，无纹饰",
+        "belt": "青布带"
+      },
+      "prompt_h3": "a male outer sect disciple, black hair in a simple topknot, plain face with a mocking smirk, wearing a plain grey-blue sect disciple robe with a dark cloth belt",
+      "prompt_sdxl": "1boy, ancient chinese outer sect disciple, black hair topknot, plain mocking face, plain grey-blue disciple robe, dark cloth belt, simple background"
+    },
+    "disciple_b": {
+      "name_cn": "弟子乙",
+      "name_en": "Disciple B",
+      "role": "ensemble",
+      "age": 17,
+      "identity": "外门弟子，附和者",
+      "appearance": {
+        "build": "偏瘦",
+        "hair": "黑发束冠",
+        "face": "尖脸，笑时露齿"
+      },
+      "costume": {
+        "robe": "灰蓝色弟子袍，袖口略脏",
+        "belt": "青布带"
+      },
+      "prompt_h3": "a thin male outer sect disciple, black hair in a topknot, narrow face grinning with teeth showing, wearing a grey-blue sect disciple robe with slightly dirty cuffs",
+      "prompt_sdxl": "1boy, thin ancient chinese outer sect disciple, black hair topknot, narrow face grinning, grey-blue disciple robe, simple background"
+    },
+    "yanchong": {
+      "name_cn": "严崇",
+      "name_en": "Yan Chong",
+      "role": "authority",
+      "age": 52,
+      "identity": "青冥剑宗执法堂长老",
+      "appearance": {
+        "build": "身形高大，脊背笔直",
+        "hair": "灰白长发，短须",
+        "face": "眉骨突出，目光如刀"
+      },
+      "costume": {
+        "robe": "玄青色长老袍，暗金云纹，腰束黑革带",
+        "prop": "玉笏"
+      },
+      "prompt_h3": "Yan Chong, a stern 52-year-old male sect elder, tall upright posture, grey-white long hair with a short beard, heavy brow and blade-like gaze, wearing a dark cyan elder robe with subtle gold cloud patterns, black leather belt, jade tablet in hand",
+      "prompt_sdxl": "1man, ancient chinese sect elder, 52 years old, tall upright, grey-white long hair, short beard, heavy brow, stern gaze, dark cyan robe with gold cloud patterns, black leather belt, jade tablet, simple background",
+      "note": "E01 可能不出场，为 E04 以后备用"
+    },
+    "laomo": {
+      "name_cn": "老墨",
+      "name_en": "Lao Mo",
+      "role": "mentor",
+      "age": 70,
+      "identity": "身份不明的白发老人，锁的知情者",
+      "appearance": {
+        "build": "佝偻但稳重",
+        "hair": "全白长发长须，垂至胸前",
+        "face": "皱纹深，眼睛极亮"
+      },
+      "costume": {
+        "robe": "洗旧的灰麻长袍，破边",
+        "prop": "木杖"
+      },
+      "prompt_h3": "Lao Mo, an ancient white-haired elder, slight hunch but dignified, long white hair and beard reaching his chest, deeply wrinkled face with piercing bright eyes, wearing a worn grey hemp robe with frayed edges, wooden staff",
+      "prompt_sdxl": "1old man, ancient chinese elder, long white hair and beard to chest, deeply wrinkled face, piercing bright eyes, worn grey hemp robe, wooden staff, simple background"
+    }
+  },
+  "scene_e01": {
+    "location": "青冥剑宗外门演武场，清晨",
+    "elements": [
+      "青石铺地的圆形演武场",
+      "场边搁着一只粗陶水盆",
+      "远处层叠的青瓦殿宇与云海",
+      "湿冷雾气、晨光斜射"
+    ],
+    "prompt_h3": "the outer sect training ground of Qingming Sword Sect at dawn, circular bluestone arena, a coarse clay water basin at the edge, layered grey-tile halls and a sea of clouds in the distance, damp cold mist, slanted morning light"
+  }
+}
