@@ -159,6 +159,10 @@ def build_sfx_track(ep: str, work: Path):
     """把音效事件按 start 铺到一条静音轨上（第五层）。"""
     ev_path = D / "runs" / ep / "audio_mix" / f"{ep}_sfx_events.json"
     if not ev_path.exists():
+        # 常被忘记的前置步骤：先跑 match_sfx.py 才有事件表。
+        # finish_ep_v2.sh 里已包含该步骤，手动调本函数时要自己先跑。
+        print(f"  ⚠️ 缺 {ev_path.name}（音效层将为空）"
+              f" → 先跑: python3 scripts/match_sfx.py {ep}")
         return None
     events = json.loads(ev_path.read_text(encoding="utf-8"))
     if not events:

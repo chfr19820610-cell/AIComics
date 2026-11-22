@@ -1,0 +1,32 @@
+[
+ {
+  "shot": "S31",
+  "start": 88.417,
+  "sfx": "footstep",
+  "gain": 0.22
+ },
+ {
+  "shot": "S36",
+  "start": 102.917,
+  "sfx": "chain",
+  "gain": 0.28
+ },
+ {
+  "shot": "S40",
+  "start": 115.083,
+  "sfx": "chain",
+  "gain": 0.28
+ },
+ {
+  "shot": "S63",
+  "start": 184.333,
+  "sfx": "chain",
+  "gain": 0.28
+ },
+ {
+  "shot": "S69",
+  "start": 200.458,
+  "sfx": "chain",
+  "gain": 0.28
+ }
+]
