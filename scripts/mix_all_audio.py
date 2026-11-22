@@ -40,15 +40,23 @@ def probe_dur(p: Path) -> float:
 
 
 def find_h3_audio(ep: str, shot: str):
+    """返回 (路径, 是否 mp4)。
+
+    优先用新版 v2 生成的镜头（自带原生音频，`--audio` 解码过）；
+    没有才回落到旧版从 checkpoint 抢救出来的 rescued_audio.wav。
+    """
+    mp4 = D / "assets" / ep / "h3video" / f"{ep}_{shot}_h3.mp4"
+    if mp4.exists():
+        return mp4, True
     for pat in (f"p6_{ep}_{shot}", f"fix_{ep}_{shot}"):
         p = RUNS_H3 / pat / "rescued_audio.wav"
         if p.exists():
-            return p
+            return p, False
     for cand in RUNS_H3.glob(f"*{ep}_{shot}*"):
         p = cand / "rescued_audio.wav"
         if p.exists():
-            return p
-    return None
+            return p, False
+    return None, False
 
 
 def measure_loudness(p: Path):
@@ -75,7 +83,7 @@ def build_h3_track(ep: str, plan: list, work: Path):
     for i, p in enumerate(plan):
         shot = p["shot_id"]
         want = float(p.get("actual_sec") or 0)
-        src = find_h3_audio(ep, shot)
+        src, is_mp4 = find_h3_audio(ep, shot)
         out = seg_dir / f"{i:03d}.wav"
         if src is None:
             missing.append(shot)
@@ -84,8 +92,11 @@ def build_h3_track(ep: str, plan: list, work: Path):
                  "-f", "lavfi", "-i", f"anullsrc=r={SR}:cl=stereo",
                  "-t", f"{want:.3f}", "-c:a", "pcm_s16le", str(out)], check=True)
         else:
+            # mp4 源需要 -vn 丢掉视频流，只取音频
+            vin = ["-vn"] if is_mp4 else []
             subprocess.run(
-                [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(src),
+                [FFMPEG, "-y", "-hide_banner", "-loglevel", "error"] + vin +
+                ["-i", str(src),
                  "-af", f"atrim=0:{want:.3f},apad=whole_dur={want:.3f},"
                         f"aformat=sample_rates={SR}:channel_layouts=stereo",
                  "-c:a", "pcm_s16le", str(out)], check=True)
