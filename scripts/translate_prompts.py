@@ -16,6 +16,11 @@ from pathlib import Path
 BASE = Path("/Users/eric/Desktop/hermes/AlComics")
 D = BASE / "state" / "projects" / "xianxia-12"
 
+# 翻译结果必须带这段风格前缀（SOP §30：旧脚本声称 style prepended separately
+# 但从未实现，导致 12 集 840 镜 prompt 一个动漫词都没有，H3 走 3D CG）
+STYLE_PREFIX = ("2d anime, flat cel shading, bold black outlines, hand-drawn animation, "
+                "Japanese anime style, xianxia wuxia, animation frames,")
+
 env_path = BASE / ".env.local"
 if env_path.exists():
     for line in env_path.read_text(encoding="utf-8").splitlines():
@@ -50,8 +55,7 @@ Rules:
 - Output ONE English prompt per shot, 20-45 words
 - Describe: subject + action + setting + camera angle + lighting/mood
 - Keep character names as pinyin (Lin Zhao / Zhao Qian / Yan Chong / Mo Lin Jiao / Lao Mo / Su Qingyin / Xuan Chenzi / Golden Figure)
-- Do NOT add style words (style is prepended separately)
-- Do NOT add "anime" or "chibi" (handled separately)
+- Do NOT add style words or "anime"/"chibi" — the script prepends them automatically
 - Be concrete and visual, no metaphors
 
 Shots:
@@ -91,6 +95,9 @@ def process_episode(ep):
         except Exception as ex:
             print(f"    批次 {i//BATCH+1} 失败: {str(ex)[:60]}", flush=True)
         time.sleep(1)
+
+    # 统一加风格前缀（不依赖 LLM 是否遵守指令，这是 SOP §30 的修复）
+    result = {k: f"{STYLE_PREFIX} {v}".strip() for k, v in result.items()}
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")

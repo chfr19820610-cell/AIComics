@@ -107,6 +107,17 @@ def validate_one(ep, fix=False):
     extra = prompt_ids - shot_ids
     if missing:
         issues.append(f"缺 prompt: {sorted(missing)[:5]}")
+
+    # 风格词校验（SOP §30：缺风格词会让 H3 走写实/3D CG）
+    style_missing = []
+    for sid in sorted(shot_ids & prompt_ids):
+        text = prompts.get(sid, "")
+        if "flat cel shading" not in text.lower():
+            style_missing.append(sid)
+    if style_missing:
+        issues.append(
+            f"缺动漫风格词 {len(style_missing)} 镜（会让 H3 走写实）: "
+            f"{style_missing[:5]}")
     if extra:
         issues.append(f"多余 prompt: {sorted(extra)[:5]}")
 
