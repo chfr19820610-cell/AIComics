@@ -74,6 +74,7 @@ STYLE="FontSize=14,PrimaryColour=&HFFFFFF,OutlineColour=&H000000,BorderStyle=1,O
 if [ -f "$SRT" ]; then
   ESC=$(printf '%s' "$SRT" | sed 's/\\/\\\\/g; s/:/\\:/g; s/'"'"'/\\'"'"'/g')
   ffmpeg -y -hide_banner -loglevel error -i "$RAW" -i "$AUDIO" \
+    -map 0:v:0 -map 1:a:0 \
     -vf "subtitles='$ESC':force_style='$STYLE'" \
     -c:v libx264 -preset medium -crf 23 -c:a aac -b:a 128k -ar 44100 \
     -t "$(echo "$DUR" | awk -F: '{print $1*3600+$2*60+$3}')" "$OUT" \
@@ -81,6 +82,7 @@ if [ -f "$SRT" ]; then
 else
   say "  ⚠️ 无字幕文件，跳过烧字幕"
   ffmpeg -y -hide_banner -loglevel error -i "$RAW" -i "$AUDIO" \
+    -map 0:v:0 -map 1:a:0 \
     -c:v copy -c:a aac -b:a 128k -ar 44100 "$OUT" || exit 1
 fi
 say "  成片: $OUT ($(ls -la "$OUT" | awk '{printf "%.1fMB", $5/1048576}'))"

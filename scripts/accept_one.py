@@ -135,20 +135,18 @@ def check_episode(ep):
     else:
         add("⚠️", f"缺少 shots 或 srt（{shots.exists()}/{srt.exists()}）")
 
-    # 8. 风格分析
+    # 8. 风格分析（用基于真实画面的 analyze_style_v2，不再用文案猜测）
+    # 旧 analyze_style.py 的 classify_shot() 只看分镜表文本，
+    # E01 v2 明明 70/70 赛璐璐却报 59%（SOP §30 记录过该指标不可信）。
     try:
-        r = run([sys.executable, str(BASE / "scripts" / "analyze_style.py"), ep])
-        lines = r.stdout.splitlines()
-        for line in lines:
-            if line.strip().startswith(ep):
-                parts = line.split()
-                if len(parts) >= 7:
-                    pct = parts[-2]
-                    add("✅" if float(pct.rstrip('%')) >= 45 else "⚠️",
-                        f"风格动漫率: {pct}")
-                break
-    except Exception:
-        add("⚠️", "风格分析失败")
+        r = run([sys.executable, str(BASE / "scripts" / "analyze_style_v2.py"),
+                 ep, "--json"])
+        data = json.loads(r.stdout)
+        pct = data["anime"] / max(1, data["anime"] + data["cg"]) * 100
+        add("✅" if pct >= 80 else "⚠️",
+            f"风格动漫率(画面检测): {pct:.0f}%（平均分 {data['avg']}）")
+    except Exception as e:
+        add("⚠️", f"风格分析失败: {str(e)[:40]}")
 
     return ok, report
 

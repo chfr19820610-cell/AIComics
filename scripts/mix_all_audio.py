@@ -192,7 +192,7 @@ def build_sfx_track(ep: str, work: Path):
     return out
 
 
-def mix_all(ep: str, h3_gain=0.35, bgm_gain=0.12, narr_gain=0.50,
+def mix_all(ep: str, h3_gain=0.30, bgm_gain=0.22, narr_gain=0.50,
             target_lufs=-16.0, use_bgm=True, use_narr=True, use_sfx=True):
     work = D / "runs" / ep / "audio_mix"
     work.mkdir(parents=True, exist_ok=True)
@@ -258,7 +258,7 @@ def mix_all(ep: str, h3_gain=0.35, bgm_gain=0.12, narr_gain=0.50,
     # 关键：premix 峰值 -2.16dB 而平均 -19.97dB（LRA 22.7），直接提响度会顶穿峰值。
     # 先做温和压缩把峰值收下来（thratio 3:1，attack 5ms/release 150ms 不产生"抽气"感），
     # 再 loudnorm 才能同时达到 -16 LUFS 与 TP -1.5。
-    comp = "acompressor=threshold=-18dB:ratio=3:attack=5:release=150:makeup=1"
+    comp = ("acompressor=threshold=-22dB:ratio=5:attack=4:release=180:makeup=2,alimiter=limit=0.85:level=false")
     if stats:
         ln = (f"loudnorm=I={target_lufs}:TP=-1.5:LRA=11"
               f":measured_I={stats['I']}:measured_TP={stats['TP']}"
@@ -279,8 +279,8 @@ def mix_all(ep: str, h3_gain=0.35, bgm_gain=0.12, narr_gain=0.50,
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("ep")
-    ap.add_argument("--h3-gain", type=float, default=0.35)
-    ap.add_argument("--bgm-gain", type=float, default=0.12)
+    ap.add_argument("--h3-gain", type=float, default=0.30)
+    ap.add_argument("--bgm-gain", type=float, default=0.22)
     ap.add_argument("--narr-gain", type=float, default=0.50)
     ap.add_argument("--lufs", type=float, default=-16.0)
     ap.add_argument("--no-bgm", action="store_true")
