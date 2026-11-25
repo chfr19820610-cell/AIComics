@@ -3,12 +3,13 @@
 
 检查项（对应 docs/E01_ACCEPTANCE.md）：
 1. 70 镜齐全
-2. 分辨率 512x384
+2. 分辨率 640x384（官方推荐）
 3. 成片时长 180-240s
 4. 音视频轨齐全
 5. 字幕条数 = 台词数
 6. 字幕时间轴单调
-7. 风格动漫率（用 analyze_style 的逻辑）
+7. 运动质量（帧间差异，2026-11-25 加）
+8. 风格动漫率（画面像素检测）
 
 用法:
   python accept_one.py E01
@@ -97,8 +98,10 @@ def check_episode(ep):
         add("❌", f"成片缺失或过小: {final.name}")
         return ok, report
     info = probe(final)
-    add("✅" if info.get("resolution") == "512x384" else "❌",
-        f"分辨率: {info.get('resolution')}")
+    # 官方推荐 640x384；512x384 是历史上的降配（2026-11-25 事故）
+    res = info.get("resolution", "")
+    add("✅" if res == "640x384" else "❌",
+        f"分辨率: {res}（要求 640x384，512x384 是降配）")
 
     # 3. 时长
     dur = info.get("duration", 0)
@@ -134,6 +137,19 @@ def check_episode(ep):
             add("✅" if not over else "⚠️", f"字幕超出视频: {over if over else '无'}")
     else:
         add("⚠️", f"缺少 shots 或 srt（{shots.exists()}/{srt.exists()}）")
+
+    # 7.5 运动质量（2026-11-25 事故后加：此前整条验收链对"画面不动"完全失明）
+    try:
+        r = run([sys.executable, str(BASE / "scripts" / "check_motion.py"),
+                 ep, "--json"])
+        md = json.loads(r.stdout)
+        if md["bad"] == 0:
+            add("✅", f"运动质量: {md['total']} 项全通过")
+        else:
+            add("❌", f"运动质量: {md['bad']}/{md['total']} 项异常"
+                      f"（应为 0 项）")
+    except Exception as e:
+        add("⚠️", f"运动检测失败: {str(e)[:40]}")
 
     # 8. 风格分析（用基于真实画面的 analyze_style_v2，不再用文案猜测）
     # 旧 analyze_style.py 的 classify_shot() 只看分镜表文本，

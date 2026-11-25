@@ -126,8 +126,16 @@ else:
     print(f"  ⚠️ 无字幕文件 {srp}")
 PYEOF
 
-# ---------- 5. 画质抽检 ----------
-say "===== 5/5 画质抽检 ====="
+# ---------- 5. 运动质量门禁（2026-11-25 事故后加）----------
+say "===== 5/6 运动质量检测 ====="
+$PY "$ROOT/scripts/check_motion.py" "$EP" 2>&1 | tail -10
+MOTION_RC=$?
+if [ "$MOTION_RC" -eq 2 ]; then
+  say "  ⚠️ 运动质量不合格（见上）——成片不应交付"
+fi
+
+# ---------- 6. 画质抽检 ----------
+say "===== 6/6 画质抽检 ====="
 $PY "$ROOT/scripts/qc_episode.py" "$EP" 2>&1 | grep -v Fontconfig | tail -8
 
 # ---------- 汇总 ----------

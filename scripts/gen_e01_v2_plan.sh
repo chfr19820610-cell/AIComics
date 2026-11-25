@@ -27,6 +27,11 @@ START=${1:-1}
 END=${2:-70}
 
 cd "$H3" || exit 1
+
+# 参数门禁：低于官方推荐值直接拒绝开跑（2026-11-25 事故后加）
+"$AC/.venv/bin/python" "$AC/scripts/validate_gen_params.py" \
+  --steps 16 --width 640 --height 384 || {
+  echo "❌ 参数不合规，中止" >&2; exit 1; }
 echo "=== E01 v2（首帧方案版）S$(printf %02d $START)-S$(printf %02d $END) force=$FORCE ===" | tee -a "$LOG"
 
 for i in $(seq "$START" "$END"); do
@@ -71,8 +76,8 @@ PY
   if [ -d "runs/e01v2_$SID" ]; then rm -rf "runs/e01v2_$SID"; fi
 
   echo "[$(date +%H:%M:%S)] 🎬 $SID frames=$FRAMES (${SECS}s) first_frame=${REASON} (${FF:-none})" | tee -a "$LOG"
-  ARGS=(generate --model-dir models --width 512 --height 384
-        --seconds "$SECS" --steps 8 --i-understand-experimental --audio
+  ARGS=(generate --model-dir models --width 640 --height 384
+        --seconds "$SECS" --steps 16 --i-understand-experimental --audio
         --prompt "$PROMPT" --output "$MP4" --run-dir "runs/e01v2_$SID")
   if [ -n "$FF" ]; then ARGS+=(--first-frame "$FF"); fi
   if .venv/bin/python -m h3stream.cli "${ARGS[@]}" >>"$LOG" 2>&1; then
