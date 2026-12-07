@@ -14,6 +14,30 @@
 
 ---
 
+## 先看成品，再看代码
+
+**九转丹霄 · E01** —— 35 个镜头 / 192 秒 / 768x448，全部由本仓库流水线生成。
+
+![E01 · 10s](assets/screenshots/f_10s.jpg)
+
+![E01 · 120s](assets/screenshots/f_120s.jpg)
+
+<details>
+<summary><b>全部 35 镜（点击展开联系表）</b></summary>
+
+![E01 35镜联系表](assets/screenshots/e01_contact.jpg)
+
+</details>
+
+**质量门禁**：19 项自动检查（`python scripts/preflight_delivery.py E01` 会逐项打印），G1-G4 全通过 —— 参数合规 / 运动质量 / 客观验收 / 人工目检。
+
+- **G1 参数**：源分辨率合法 + 同集统一（2 项）
+- **G2 运动**：35 镜逐镜检查静止率 / 跳变次数 / 后半段停滞 / 空镜（4 类旗标）
+- **G3 客观**：镜数 / 分辨率 / 时长 / 视频轨 / 音频轨 / 字幕条数 / 时间轴 / 超出（8 项）
+- **G4 目检**：必须真人看过，脚本只提示看哪几帧
+
+---
+
 ## 🛒 Commercial Releases — Buy on Gumroad
 
 > **10 products available** — AI-animated donghua, production toolkits, handbooks, games, and novels.
