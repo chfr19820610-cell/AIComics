@@ -101,16 +101,31 @@ def pick(ep: str):
         if sid in plan:
             continue
 
-        # 2) 人物镜。优先匹配 "<Name>'s" 所有格（表示该镜主体是此角色的局部/动作），
-        #    例如 "Zhao Qian's profile" / "Zhao Qian's brocade hem" 必须配赵乾，
-        #    不能因为同一句里也提到 Lin Zhao 就错配成林昭。
+        # 2) 人物镜。判据优先级（2026-11-25 修正）：
+        #    a) 「shot of <Name>」的真正主语 —— 最可靠
+        #    b) "<Name>'s <部位>" 所有格 —— 次之（该镜主体是此角色的局部）
+        #    c) 谁先出现 —— 兜底
+        #
+        # 为什么不能「所有格优先」：S24 的 prompt 是
+        #   "Action shot of Zhao Qian thrusting a palm strike,
+        #    cyan light blasting into Lin Zhao's chest"
+        # 林昭是**被击中的宾语**（有所有格），赵乾才是主语。
+        # 旧逻辑优先所有格 → 配了林昭定妆照 → 首帧与动作主语矛盾
+        # → 模型在"保持林昭"和"画赵乾攻击"之间摇摆 → 画面跳切。
         found = None
+        # a) "shot of <Name>" 主语
         for en, cn in NAME_MAP.items():
-            if re.search(rf"{re.escape(en)}'s\b", t):
+            if re.search(rf"(?:shot|frame)\s+of\s+{re.escape(en)}\b", t, re.I):
                 found = cn
                 break
+        # b) 所有格
         if not found:
-            # 没有所有格时，再看谁先出现
+            for en, cn in NAME_MAP.items():
+                if re.search(rf"{re.escape(en)}'s\b", t):
+                    found = cn
+                    break
+        # c) 先出现
+        if not found:
             first_pos = {}
             for en, cn in NAME_MAP.items():
                 m = re.search(re.escape(en), t)

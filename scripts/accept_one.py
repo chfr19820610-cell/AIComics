@@ -90,7 +90,10 @@ def check_episode(ep):
     # 1. 镜数
     vdir = D / "assets" / ep / "h3video"
     n = len(list(vdir.glob("*.mp4"))) if vdir.exists() else 0
-    add("✅" if n == 70 else "❌", f"镜数: {n}/70")
+    # 2026-12-05：E01 改为 35 镜长版（E01_v1_long.json），1 镜 = 约 5 秒。
+    # 70 镜时代每镜 3 秒，35 镜时代每镜 5 秒，两者都合法。
+    _OK_N = (35, 70)
+    add("✅" if n in _OK_N else "❌", f"镜数: {n}（要求 35 或 70）")
 
     # 2. 成片
     final = D / "assets" / ep / f"{ep}_H3_REAL.mp4"
@@ -100,8 +103,9 @@ def check_episode(ep):
     info = probe(final)
     # 官方推荐 640x384；512x384 是历史上的降配（2026-11-25 事故）
     res = info.get("resolution", "")
-    add("✅" if res == "640x384" else "❌",
-        f"分辨率: {res}（要求 640x384，512x384 是降配）")
+    _OK_RES = ("640x384", "768x448", "960x544")
+    add("✅" if res in _OK_RES else "❌",
+        f"分辨率: {res}（要求 640x384 / 768x448 / 960x544，512x384 是降配）")
 
     # 3. 时长
     dur = info.get("duration", 0)

@@ -1,0 +1,729 @@
+# AIComics 分镜叙事 SOP v1.0
+
+> 立于 2026-11-29。解决「成片乱」的根因：6 镜剧本被扩写成 70 镜，导致 76% 特写、0 对话镜、无动作推进。
+> 实证：E01 的 70 镜里特写/情绪 53 镜(76%)、动作 1 镜(1.4%)、对话 0 镜。观众看不出故事。
+
+## 一、硬性镜头配比（不可违反）
+
+| 类型 | 占比 | 判定方式 |
+|---|---|---|
+| 对话镜 | 20–30% | 画面里有说话人 + 该镜有台词 |
+| 动作镜 | 25–35% | 有明确动作动词（打/摔/爬/走/抓） |
+| 反应镜 | 10–15% | 听者表情、旁观者反应 |
+| 特写镜 | **≤15%** | 面部/手部/物件细节（原方案致命错误是 76%） |
+| 环境镜 | 10–15% | 建立场景的空间镜头 |
+
+**自检命令**（每集生成前必须跑）：
+```bash
+python3 scripts/check_storyboard.py <ep>
+# 任何一项超限即拒绝生成
+```
+
+## 二、镜头数与时长的正确关系
+
+```
+剧本 6 个事件（约 40 秒）
+  ↓ 不是「拆碎成 70 镜」，而是「展开成 35 镜」
+35 镜 × 3–4 秒 ≈ 104–120 秒
+```
+
+**规则**：
+- 每个剧本事件扩展为 4–7 镜（不是 12 镜）
+- 每镜必须有**独立叙事功能**：推进剧情 / 揭示信息 / 表达情绪 / 建立空间
+- **纯装饰镜（无新信息的空镜）一律删除**
+
+## 三、分镜表结构（JSON）
+
+每镜必须包含 9 个字段：
+
+```json
+{
+  "shot_id": "S05",
+  "segment": "冲突",              // 段落归属
+  "description": "赵乾踩住抹布，俯身捏起下巴",
+  "characters": ["Zhao Qian"],    // 出场角色（用于外貌锚定）
+  "line": "废物的手，也只配擦地。",  // 台词（无则空）
+  "speaker": "Zhao Qian",         // 说话人（无则空）
+  "duration": 4,
+  "shot_kind": "medium",          // wide/medium/close
+  "category": "对话",             // 对话/动作/反应/特写/环境
+  "start_sec": 12.0,              // 自动计算
+  "end_sec": 16.0
+}
+```
+
+## 四、prompt 生成规则
+
+**公式**：`风格前缀 + 景别 + 角色完整外貌 + 动作描述 + 负面约束 + 固定机位 + 音效`
+
+```
+2d anime, flat cel shading, bold black outlines, hand-drawn animation,
+Japanese anime style, xianxia wuxia, animation frames,
+Medium shot of Zhao Qian, a tall 19-year-old male cultivator, black hair in
+a high ponytail with silver ring, narrow upturned eyes, cruel face, crimson
+brocade disciple robe with gold trim, bronze-mounted sword,
+踩住抹布俯身捏起下巴,
+no fangs, no demon face, no horns, human face only,   ← 激烈表情必加
+fixed camera, muted light. Sound: cloth rustle. No music, no dialogue.
+```
+
+**三条硬规则**：
+1. **角色外貌必须从 character_bible.json 完整复制**，不能只写名字（实测只写名字会导致形象漂移）
+2. **激烈表情镜（吐血/嘶吼/狰狞）必须加负面词** `no fangs, no demon face, no horns`（实测 130s 那镜林昭长獠牙就是缺这条）
+3. **禁止使用未定义角色**（prompt 里的名字必须在 character_bible 里）
+
+## 五、字幕绑定规则（解决「画面是林昭、字幕是赵乾」）
+
+**错误做法**：按字数把台词铺到时间轴上
+**正确做法**：字幕时间轴 = 该镜的 start_sec / end_sec
+
+```python
+# 每条字幕必须来自分镜表里某个具体镜
+for shot in storyboard:
+    if shot['line']:
+        subtitle = {
+            'start': shot['start_sec'],   # 精确到该镜开头
+            'end':   shot['end_sec'],     # 精确到该镜结尾
+            'speaker': shot['speaker'],
+            'line': shot['line'],
+        }
+```
+
+**自检**：字幕条数必须等于分镜表里有台词的镜数。多一条或少一条都是 bug。
+
+## 六、角色一致性规则
+
+1. **每个角色在 character_bible.json 里必须有 `canonical`（完整外貌）+ `immutable`（禁改项）**
+2. 生成时 prompt 必须包含 canonical 全文
+3. 状态为 `missing` 的角色（只有局部描述）**不得用作主角色**，需先用 ARK 生成定妆照
+4. 每集生成后抽查 3 帧，确认同一角色在不同镜的形象一致
+
+## 七、生成前必跑的三项检查
+
+```bash
+# 1. 分镜表配比检查
+python3 scripts/check_storyboard.py E01
+
+# 2. 角色完整性检查
+python3 scripts/check_characters.py E01
+
+# 3. 字幕绑定检查（条数 = 有台词镜数）
+python3 scripts/check_subtitles.py E01
+```
+
+**三项全绿才能开始生成。**
+
+## 八、交付前必跑的门禁
+
+```bash
+EP=E01 NEWDIR=/tmp/chain_E01 bash scripts/finish_e01.sh           # 体检（只读）
+EP=E01 NEWDIR=/tmp/chain_E01 bash scripts/finish_e01.sh --apply   # 执行
+```
+
+外加**抽帧人工验货**（铁律 6）：至少抽 6 帧看画面，确认叙事连贯、角色不崩。
+
+## 九、本 SOP 的由来（不要重蹈覆辙）
+
+| 错误 | 后果 | 修正 |
+|---|---|---|
+| 6 镜剧本扩成 70 镜 | 76% 特写、0 对话、故事断裂 | 改为 35 镜 + 配比硬约束 |
+| 字幕按字数铺时间轴 | 画面是林昭、字幕是赵乾 | 绑定到镜的 start_sec/end_sec |
+| prompt 只写角色名 | 形象漂移（长獠牙） | 必须复制 character_bible 全文 + 负面约束 |
+| 只修 E01 不建规范 | 12 集全部同病 | 本 SOP 覆盖全部 12 集 |
+
+---
+
+**执行顺序**：剧本 → 分镜表(35镜) → 三项检查 → prompt生成 → 字幕生成 → 生成视频 → 取优 → 门禁 → 抽帧验货 → 交付
+
+## 十、中英角色名映射（2026-11-29 第 8 个缺陷）
+
+### 问题
+剧本 scripts/E?.json 用**中文名**（林昭/赵乾/老墨），
+character_bible.json 用**英文名**（Lin Zhao/Zhao Qian/Lao Mo）。
+build_prompts_subs.py 直接把剧本角色名传给 bible.get() -> 取不到 -> **prompt 里没有外貌**。
+
+**实测后果**：12 集 420 条 prompt 里只有 **26 条（6%）含角色外貌**，
+等于 94% 的镜在裸奔，模型只能自由发挥 -> 形象漂移。
+
+### 修法
+在 build_prompts_subs.py 建 CN2EN 映射表：
+
+    CN2EN = {
+        '林昭': 'Lin Zhao', '赵乾': 'Zhao Qian', '老墨': 'Lao Mo',
+        '严崇': 'Yan Chong', '玄尘子': 'Xuan Chenzi',
+        '青冥弟子': 'disciple_a', '执法弟子': 'disciple_b',
+        '墨鳞蛟': 'Mo Linjiao', '金袍人形': 'Golden Figure', '天道使者': 'Heavenly Envoy',
+    }
+
+修复后覆盖率：**6% -> 78%**。
+
+### 剩余 22% 的构成（合理上限）
+- 纯环境镜（无角色，约 15%）
+- 苏璃（剧本只有手部特写，无全身描述）
+- 长老/七位长老（泛称，非具体角色）
+
+## 十一、角色缺口补齐流程
+
+剧本里有、但 character_bible.json 里没有的角色，按此流程处理：
+
+1. **从剧本提取外貌线索**（scene_table 的场景描述里常有）
+2. **判断是否有足够描述**：
+   - 有（如墨鳞蛟赤红瞳孔、鳞片幽绿光）-> 用 ARK 生成定妆照
+   - 只有局部（如苏璃握剑的手部特写）-> 不加全身，接受漂移
+   - 泛称（如长老、七位长老）-> 不建角色
+3. **ARK 生成**：node ~/.dsh/ark-image.mjs --prompt '<风格>+<外貌>' --size 1280x768 --no-watermark --out <name>.png
+4. **转 png 入库**：ffmpeg -i <name>.jpg state/comfyui_real_output/cel_v2_<name>_00001_.png
+5. **写入 character_bible.json**（canonical + immutable + status=frozen）
+6. **加入 CN2EN 映射**
+
+### 本次实做（2026-11-29）
+| 角色 | 描述来源 | 处理 |
+|---|---|---|
+| 墨鳞蛟 | 赤红瞳孔亮起，鳞片反着幽绿光 | ARK 生成 OK |
+| 金袍人形 | 金光凝成金袍人形，单膝跪下低头行礼 | ARK 生成 OK |
+| 天道使者 | 白衣无面的天道使者从裂缝里缓缓垂落 | ARK 生成 OK |
+| 苏璃 | 握剑的手部特写，指节泛白 | 只有局部，不建全身 |
+
+## 十二、每集生成前的完整检查
+
+1. 分镜配比 + 角色 + 字幕 三项：python3 scripts/check_storyboard.py E01 --all
+2. 角色外貌覆盖率（应 >= 70%）：统计 prompt 里含 year-old / hemp cord / silver ring 等关键词的比例
+
+**三项全绿 + 覆盖率 >= 70% 才能开始生成。**
+
+## 十三、第 9 缺陷的正确认识（2026-11-29 纠正）
+
+### 我先说错了什么
+我一度认为「旧版 70 镜 prompt 也有中英混杂」。
+**实测推翻**：E01_70_en_v2.json / E02_70_en_v2.json 的 70 条 prompt 全部是纯英文（含中文 0 条）。
+
+### 真实情况
+中英混杂是**我新建 35 镜脚本引入的新 bug**：
+build_prompts_subs.py 把分镜表的中文 description 直接拼进英文 prompt，
+导致 420 条新 prompt 里 340+ 条含中文。
+
+- 旧版 70 镜：语言 OK，**结构差**（特写 76%、对话 0%）
+- 新版 35 镜（修前）：结构好，**语言崩**（中文混入）
+- 新版 35 镜（修后）：语言 OK + 结构 OK
+
+### 修法
+1. translate_storyboard.py：用 LLM 把分镜表 description 翻译成 description_en（12 集 420 条）
+2. build_prompts_subs.py：优先用 description_en，含中文则拒绝使用
+
+**验证**：420 条 prompt 含中文 0 条（0.0%）
+
+### 教训
+**检查 prompt 不能只看开头**。我读了前 90 个字符（英文风格前缀）就判定「全英文」，
+没有读完整条，导致这个缺陷躲过了一轮检查。
+**正确的自检**：`re.search(r'[一-龥]', prompt)` 全条扫，而不是肉眼读开头。
+
+## 十四、时长设计（2026-11-30 E01 实测教训）
+
+### 问题
+
+35 镜 x 3 秒 = 103 秒，**不足 3 分钟**。
+E01 首次生成时没算总时长，跑完才发现达标不了。
+
+### 硬约束
+
+| 指标 | 要求 |
+|---|---|
+| 成片时长 | 180-240 秒（3-4 分钟）|
+| 单镜时长 | 3-7 秒（frames_for 会给 39/56/73/90 帧）|
+
+### 三个方案
+
+| 方案 | 做法 | 单集生成时间 | 风险 |
+|---|---|---|---|
+| A. 延长单镜 | 35 镜 x 6 秒 = 210 秒 | 14.6 小时 | 长镜后段易停滞 |
+| B. 加镜数 | 55 镜 x 3.5 秒 = 190 秒 | 23 小时 | 时间翻倍 |
+| C. 接受短片 | 103 秒 | 0 | 非标准时长 |
+
+### 生成前必查
+
+```bash
+# 算总时长（生成前）
+python3 - <<'EOF'
+import json
+sb = json.load(open('state/projects/xianxia-12/storyboards/E01_v1.json'))
+total = sum(s['duration'] for s in sb['shots'])
+print(f'总时长 {total}s，目标 180-240s，{"OK" if 180<=total<=240 else "FAIL"}')
+EOF
+```
+
+### 分镜表里的 duration 怎么定
+
+- 对话镜：4-5 秒（要读完台词）
+- 动作镜：3-4 秒（动作干脆）
+- 环境/情绪镜：3-4 秒
+- **不要**全部 3 秒（会让 35 镜只够 105 秒）
+
+**规则：分镜表里 duration 的 sum 必须落在 180-240 秒。**
+
+## 十五、帧数上限 124（2026-11-30 长版实测）
+
+### 实测结论
+
+| 帧数 | 时长 | 样本 | 结果 |
+|---|---|---|---|
+| 73 | 3.04s | 短版 35 镜 | 17/35 通过 |
+| **124** | **5.17s** | **长版 S01-S04** | **4/4 全部通过** |
+| **158** | **6.58s** | **长版 S05** | **STALLED（静31.2%）** |
+
+**规律：124 帧（5.17 秒）是甜点，158 帧（6.58 秒）会后段停滞。**
+
+### 原因
+
+H3 在 6.58 秒时后半段会静止（`tail_static_pct >= 60` 判定 STALLED）。
+5.17 秒是它能维持运动的上限。
+
+### 硬约束
+
+**每镜帧数 <= 124（5.17 秒）**
+
+分镜表里的 duration 必须 <= 5 秒。
+对话镜想放 6 秒台词 -> **必须精简台词到 5 秒内**，或拆成两个镜。
+
+### 修正后的时长方案
+
+| 类别 | 原方案 | 修正 |
+|---|---|---|
+| 对话 | 6s（158帧）| **5s（124帧）**，台词精简 |
+| 动作 | 5s（124帧）| 5s |
+| 其他 | 5s（124帧）| 5s |
+
+35 镜 x 4-5 秒 = **140-175 秒**（目标 180-240s 偏低）
+-> 需要 40 镜左右才能到 180 秒（每镜 4.5s）
+
+### 重新计算：40 镜方案
+
+40 镜 x 4.5 秒 = 180 秒（刚好达标）
+每镜 108 帧（4.5s），安全在 124 帧内。
+生成时间：40 x 45 分钟 ≈ 30 小时。
+
+## 十六、768×448 下的首帧策略（2026-12-03 05:24 实测）
+
+### 关键发现
+
+| 首帧策略 | 640×384 | 768×448 |
+|---|---|---|
+| **无首帧**（纯文生） | OK | **OK 0.0%** |
+| **场景图** | OK 30.6% | **FAIL 48.8%** |
+| **定妆照** | OK 8.9-22% | 待测 |
+
+**768×448 下，场景图锚定不但没帮忙，反而把运动压死（0% -> 48.8%）。**
+
+### 原因推测
+
+更高分辨率下，模型把更多注意力分配给还原静态细节（建筑纹理、云层），
+场景图作为首帧会强化这种"静态还原"倾向，导致后段完全停滞。
+
+### 硬规则
+
+**在 768×448 或更高分辨率下：**
+    - 环境镜/空镜：**不要用场景图首帧**，用纯文生
+    - 人物镜：可用定妆照（待 S02 验证）
+    - 承接末帧：仅在静止率 < 25% 时使用
+
+### 之前的"场景图能锚定运动"结论已被推翻
+
+640×384 时场景图是 30.6%（通过），当时以为"场景图能让模型有参照物"。
+768×448 时是 48.8%（失败），说明那个结论只在低分辨率成立。
+
+## 十七、定妆照必须与 prompt 姿态匹配（2026-12-03 10:44）
+
+### 实测数据（768x448, 5 镜）
+
+| 镜 | 首帧 | prompt 动作 | 静止率 | 结果 |
+|---|---|---|---|---|
+| S01 | 场景图 gate | 环境 | 48.8% | FAIL |
+| S02 | 定妆照 赵乾 | 静立 | 13.0% | OK |
+| S03 | 无首帧 | 动作 | 27.6% | OK |
+| S04 | 定妆照 赵乾 | 静立 | 17.1% | OK |
+| S05 | 定妆照 林昭 | **膝盖弯曲再稳住** | **42.0%** | FAIL |
+
+### 核心发现
+
+**S05 的 prompt 要求「膝盖弯曲→再稳住」（连续大幅动作），
+但首帧是林昭的「直立站姿」定妆照。
+模型倾向保持首帧姿态 -> 不愿弯下去 -> 静止 42%。**
+
+### 硬规则
+
+**定妆照做首帧时，首帧姿态必须与 prompt 动作一致：**
+    - 静立/对话镜 -> 站姿定妆照 OK
+    - 大幅动作镜（弯曲/跌倒/跳） -> **不要用站立定妆照**，改无首帧
+    - 或为动作镜单独生成「对应姿态」的参考图
+
+### 修正后的策略选择
+
+| 镜类型 | 推荐策略 |
+|---|---|
+| 静立/对话 | 定妆照（站姿） |
+| 大幅动作 | **无首帧** |
+| 环境/空镜 | **无首帧**（场景图在 768x448 禁用） |
+
+## 十八、动作幅度决定成败（2026-12-03 14:45 · 8 镜实测）
+
+### 对照组：同角色、同景别、同定妆照，只差动作
+
+| 镜 | prompt 动作 | 位移 | 环境互动 | 静止率 | 结果 |
+|---|---|---|---|---|---|
+| **S04** | `steps forward, his brocade robe hem sweeping across stone slabs` | 向前走（大） | 衣摆扫石板 | **17.1%** | OK |
+| **S08** | `releases his grip, steps back half a pace` | 后退半步（极小） | 无 | **80.3%** | FAIL |
+
+### 规律
+
+**H3 只对「可见位移 + 环境互动」有反应。微动作会被完全忽略。**
+
+`half a pace`（半步）、`slightly`、`gently`、`eyes lowered` 这类词在 124 帧里
+几乎不产生像素变化，check_motion 读到 80% 静止。
+
+### 硬规则（写 prompt 必须遵守）
+
+**禁止使用微动作词：**
+    - half a pace / slightly / gently / subtly / barely
+    - eyes lowered / eyes lowered slightly
+    - releases his grip（无后续动作）
+
+**必须配「大位移」或「环境互动」：**
+    - 位移：steps forward / walks past / turns sharply / rushes to
+    - 环境：robe hem sweeping / dust bursting / hair whipping / sleeves flaring
+    - 或者让整个场景在动：wind howling, clouds rolling, banners snapping
+
+### 改写对照表
+
+| 原写法 | 改成 |
+|---|---|
+| `steps back half a pace` | `steps back three paces, robe hem flaring` |
+| `slightly lowers his eyes` | `head turns sharply aside, hair whipping` |
+| `releases his grip` | `hurls the object away, dust bursting` |
+| `disciple laughs` | `disciples roar with laughter, dust swirling up` |
+
+### 5 个失败镜的归因
+
+| 镜 | 真实原因 |
+|---|---|
+| S01 | 场景图 + 广角 |
+| S05 | 定妆照 + 膝盖动作（半身像看不到膝盖） |
+| S06 | 定妆照 + eyes lowered（微动作） + 特写 |
+| S07 | 广角 + 群像（运动像素占比天然低） |
+| S08 | half a pace（微动作） |
+
+**5 个失败里 4 个可以用「prompt 动作太小或不可见」解释，不是分辨率本身的问题。**
+
+## 十九、动作幅度有甜区（2026-12-03 18:21 · 11 镜实测）
+
+### 双指标判据
+
+**一个镜通过必须同时满足：**
+    - 静止率 static_pct < 40%
+    - 跳变 jumps <= 12
+
+否则分别判 FROZEN（不动）或 JUMPY（抖/闪/撕裂）。
+
+### 完整数据（11 镜）
+
+| 镜 | 动作 | 静止率 | 跳变 | 结果 |
+|---|---|---|---|---|
+| S02 | (静立) | 13.0% | 0 | OK |
+| S04 | steps forward, robe sweeping | 17.1% | 0 | OK |
+| S09 | thrusts out a palm strike | 0.8% | 6 | OK |
+| S03 | (无首帧, 静态) | 27.6% | 1 | OK |
+| S10 | (林昭, 中等) | 38.2% | 9 | OK |
+| S08 | steps back half a pace | 80.3% | 0 | FROZEN |
+| S06 | eyes lowered | 66.7% | 0 | FROZEN |
+| S05 | knees buckle | 42.0% | 10 | FROZEN |
+| S01 | 场景图 | 48.8% | 0 | FROZEN |
+| S07 | 广角群像 | 63.4% | 0 | FROZEN |
+| S11 | tumbles down stone steps | 22.0% | 25 | JUMPY |
+
+### 动作幅度甜区
+
+| 幅度 | 例子 | 结果 |
+|---|---|---|
+| **太轻** | half a pace / eyes lowered | FROZEN（80%） |
+| **刚好** | thrusts out a palm strike / steps forward + robe sweeping | OK（0.8-17%） |
+| **太猛** | tumbles down stone steps / dust exploding | JUMPY（跳25） |
+
+### 硬规则
+
+**允许的动作词：**
+    - 单次肢体动作：thrusts out a palm strike / raises his sword / turns sharply
+    - 行走：steps forward / walks past / crosses the courtyard
+    - 衣摆/发丝：robe hem sweeping / hair whipping
+
+**禁止的动作词：**
+    - 太轻：half a pace / slightly / eyes lowered / gently
+    - 太猛：tumbles down / somersaults / bursts into / explodes / collapses
+    - 多人剧烈动作：disciples roar with laughter（广角群像）
+
+### 对失败镜的修复优先级
+
+1. FROZEN（静止率 > 40%）：把动作放大到「单次肢体动作」
+2. JUMPY（跳变 > 12）：把动作缩小到「单次肢体动作」，去掉翻滚/爆炸/群像
+
+## 十九·补 — JUMPY 的两种来源（2026-12-03 21:16）
+
+### 实测（13 镜）
+
+| 镜 | 动作 | 静止率 | 跳变 | 结果 |
+|---|---|---|---|---|
+| S11 | `tumbles down stone steps, dust exploding` | 22.0% | 25 | JUMPY |
+| S13 | `braces against the ground, fingers digging into gravel` | 13.0% | **42** | JUMPY（最高） |
+
+### 两种 JUMPY 来源
+
+**1. 剧烈大位移**（翻滚、爆炸、坍塌）
+    - 模型每帧位置大幅变化 -> 帧间差异大 -> 跳变高
+
+**2. 高频细节动作**（手指抠、发丝抖、尘土飞）
+    - 这些是小尺度高频运动，模型容易生成噪声/抖动
+    - **比大位移更容易 JUMPY**（S13 跳 42 > S11 跳 25）
+
+### 硬规则（补充）
+
+**禁止的高频细节动作：**
+    - fingers digging into / fingers scraping
+    - dust swirling / gravel rattling
+    - hair strands trembling / fabric fluttering (局部细小)
+
+**允许的替代写法：**
+    - 把「手指抠砂砾」改成「掌击地面」
+    - 把「尘土飞」改成「尘土扬起一片」
+    - 即：从「高频细小」改成「单次大幅」
+
+### 完整动作分类表（最终版）
+
+| 类型 | 例子 | 判据 | 典型结果 |
+|---|---|---|---|
+| 太轻 | half a pace / eyes lowered | 静止率 > 40% | FROZEN |
+| **高频细节** | **fingers digging / dust swirling** | **跳变 > 12** | **JUMPY（最严重）** |
+| **太猛** | tumbles down / explodes | 跳变 > 12 | JUMPY |
+| **刚好** | thrusts out a palm strike / steps forward + robe sweeping | 静 < 40% AND 跳 <= 12 | OK |
+
+## 二十、定妆照按角色差异极大（2026-12-04 02:24 决定性对照）
+
+### 同一镜、同一 prompt、两种策略
+
+| 镜 | 策略 | 静止率 | 结果 |
+|---|---|---|---|
+| S06 | 定妆照（林昭） | **66.7%** | FAIL |
+| S06 | **纯文生** | **0.0%** | **OK（完美）** |
+
+**prompt 完全没变。差别只在「有无首帧」。**
+
+### 三张定妆照的实际表现
+
+| 定妆照 | 构图 | 背景 | 实测结果 |
+|---|---|---|---|
+| 赵乾 | 半身侧脸 | 纯白 | OK（13.0% / 17.1%） |
+| **林昭** | **半身正面** | **蓝白渐层** | **差（42.0% / 66.7% / 38.2%）** |
+| 弟子B | 未验证 | - | - |
+
+### 推测原因
+
+**林昭的定妆照是「正面直视 + 蓝白背景」的肖像照风格**，
+模型可能把它判定为「肖像/证件照」→ 倾向保持静止不破坏构图。
+
+赵乾是「半身微侧 + 纯白背景」，更像「场景中的角色」→ 愿意让其运动。
+
+### 硬规则
+
+**不要再无差别使用定妆照做首帧。**
+
+**优先纯文生**（S06 证明 0.0% 可达）。
+
+**只有在以下情况才用定妆照：**
+    - 纯文生跑出来角色长相明显漂移（需要锚定）
+    - 且定妆照是「半身微侧 + 纯白背景」风格
+    - 且 prompt 动作与站姿兼容（见第十七节）
+
+### 决策记录（2026-12-03 21:53 峰哥）
+
+**峰哥指令：全部改纯文生。**
+
+已实现：`H3_NO_FIRST_FRAME=1` 环境变量（chain_generate.py），
+忽略定妆照/场景图/链式承接三类首帧。
+
+## 二十一、特写镜 100% 通过（2026-12-04 14:17 · 12 镜铁证）
+
+### 数据
+
+| 景别 | 镜 | 通过率 |
+|---|---|---|
+| **特写（Close-up）** | S03, S06, S13, S17, S18 | **5/5 = 100%** |
+| 中景（Medium） | S05, S08, S11, S12, S15, S16 | 1/6 = 17% |
+| 广角（Wide） | S01, S07 | 0/2 = 0% |
+
+### 物理原因
+
+**特写画面只有脸/局部 -> 任何微动（眨眼、呼吸、发丝、眼神）都占画面的大比例**
+-> static_pct 天然低。
+
+**中景/广角人物只占画面 20-30% -> 同样的动作被稀释 3-5 倍**
+-> 容易超过 40% 的 FROZEN 阈值。
+
+### 这解释了之前所有矛盾
+
+| 观察 | 解释 |
+|---|---|
+| `eyes lowered` 在 S06/S13 有效（0.0%） | 特写下微动作被放大 |
+| `eyes lowered` 在 S12/S16 无效（63-70%） | 中景下同样的微动作被稀释 |
+| 定妆照在 S06/S08 更差 | 定妆照把中景画面焊成静态构图 |
+
+### 硬规则（写分镜与 prompt 时）
+
+**1. 特写镜（Close-up）：**
+    - prompt 可以是**微动作**（eyes lowered / fingers trembling / breath visible）
+    - 不需要环境响应
+    - **实测 5/5 通过，不要再改**
+
+**2. 中景/广角镜（Medium/Wide）：**
+    - prompt **必须**是「中景可见的大幅动作」（steps forward / thrusts out a palm strike / turns sharply）
+    - **必须**加环境响应（robe hem sweeping / dust bursting / hair whipping）
+    - 微动作在这两个景别下**一律失败**
+
+**3. 分镜设计原则：**
+    - 叙事重要节点用特写（天然通过率高）
+    - 中景/广角只用在必须交代空间关系的镜头，且动作要放大
+
+## 二十二、复合动作会互相抵消（2026-12-05 02:56）
+
+### 实测对照
+
+| 镜 | prompt | 静% | 结果 |
+|---|---|---|---|
+| S19 | `disciples walk past, no one notices` | 26.0% | OK |
+| **S27** | **`Two disciples emerge from behind pillars, spot him`** | **80.9%** | **FAIL** |
+
+**两条都是「多人 + 从后面出来」，唯一差别是 S27 多了一个 `spot him`（看到他）。**
+
+### 规律
+
+**「走出」是位移，「看到他」是停下注视 —— 后者会让模型放弃前者。**
+
+两个动作在时间上冲突：走完再停 vs 一直在走。模型选了「停」，于是整镜静止。
+
+### 硬规则
+
+**一个 prompt 只写一个主运动，修饰只能是「环境响应」：**
+
+| 允许的组合 | 例子 |
+|---|---|
+| 单一动作 + 环境响应 | `steps forward, robe hem sweeping` OK |
+| 多人持续位移 | `disciples walk past` OK |
+| 单一大幅肢体 | `thrusts out a palm strike` OK |
+
+| 禁止的组合 | 为什么 |
+|---|---|
+| 位移 + 停下注视 | `emerge... spot him` FAIL 80.9% |
+| 位移 + 停下说话 | 同上 |
+| 位移 + 转身看 | 同上 |
+| 两个不同方向的动作 | 模型只能选一个 |
+
+### 改写方法
+
+**把「停下看」拆成前后两镜，或者改成「边走边看」：**
+
+| 原写法 | 改成 |
+|---|---|
+| `emerge from behind pillars, spot him` | `emerge from behind pillars, robes swaying, eyes sweeping the corridor` |
+| `walks in, stops, stares` | `strides in, robes flaring` |
+
+## 二十四、中景镜的金律：原地动作 > 位移动作（2026-12-06 02:34）
+
+### 推翻前一轮结论
+
+我之前（二十二节之后）推断「动作幅度越大越好」，依据是 S29 三次改 prompt：93.6% → 67.5% → 40.8%。
+**但那是错误归因。** 40.8% 之后再加大幅度（两整步→三整步+转身跑），数字一个小数点都没动。
+
+### 用 35 镜真实数据重新归因
+
+**通过的中景镜，全部是「原地动作」：**
+
+| 镜 | 静% | 动作 |
+|---|---|---|
+| S09 | **0.8%** | `thrusts out a palm strike` |
+| S25 | **2.4%** | `slams his palm down onto the stone` |
+| S20 | **4.9%** | `props himself up and coughs out black blood` |
+| S34 | 16.3% | `raises his eyes to the distant mountain gate` |
+| S04 | 17.1% | `steps forward` |
+| S24 | 23.6% | `grabs the broken railing, forces himself up` |
+| S28 | 23.6% | `sidesteps away from an incoming kick` |
+
+**失败的中景镜，全部是「位移动作」：**
+
+| 镜 | 静% | 动作 |
+|---|---|---|
+| S16 | 70.7% | `lies on his back`（零位移+零动作） |
+| S15 | 66.9% | `turns and strides off` |
+| S12 | 63.1% | `drives his palm forward`（也是掌，但失败） |
+| S27 | 62.4% | `stride out from behind the corridor pillars` |
+| S14 | 59.2% | `pushes his way through the crowd` |
+| S29 | 40.8% | `stumbles backward three full paces ... breaks into a run` |
+
+### 真正的机制
+
+**位移动作会让人物走出画面，后段变成空镜，静止率飙升（STALLED）。**
+
+这解释了所有 STALLED：S15 人物走开只剩院子 / S27 走出廊柱只剩走廊 / S29 倒退后跑掉 / S14 挤出人群。
+
+**而原地动作让人物全程在画面里，帧差持续存在。**
+
+### 硬规则
+
+```
+禁止：turns and strides off / strides out / strides away / pushes through
+      / stumbles backward / breaks into a run  ← 任何「离开原位」
+
+推荐：thrusts out / slams down / props up / grabs / sidesteps / arches back
+      / raises / steps forward  ← 任何「在原地爆发」
+```
+
+### 怎么记
+
+**问自己一句：这个动作做完，人还在画面里吗？**
+
+- 还在 → 用
+- 走掉了 → 换
+
+## 二十五、多人镜不适用单人镜的规律（2026-12-06 16:42）
+
+### 一次失败的反向验证
+
+S27 原来是 `Two menial disciples step out and slam both palms against the corridor pillar`，静 **40.1%**（差 0.1 未通过）。
+我把 S12/S14/S15 已验证的「single person + plants feet + thrust out palm strike」写法套到 S27（改成 `The two menial disciples plant their feet and thrust out palm strikes together`），
+结果**变差到 45.9%**（退步 5.8 点）。
+
+### 差异在哪
+
+| 维度 | S12/S14/S15（成功） | S27（失败） |
+|---|---|---|
+| 主体 | **单人** | **两人** |
+| 动作 | 单人出掌 | `palm strikes **together**`（同时出掌）|
+| 结果 | 25.5% / 39.5% / 25.5% | **45.9%** |
+
+**推测原因：**
+1. **双人同时做同一动作**，模型倾向画成「两个静止的对称站位」——对称构图天然少帧差
+2. **`together`（同时）** 暗示「同步」= 没有相对运动，反而固化画面
+
+### 硬规则
+
+**多人镜要制造「相对运动」，不能让多人做同一个动作。**
+
+| 场景 | 写法 | 结果 |
+|---|---|---|
+| 单人 | `plants feet + thrust out palm strike` | 25-40% ✅ |
+| 双人同时 | `X and Y thrust out palm strikes together` | 45.9% ❌ |
+| 双人相对 | 待验证：`one advances while the other retreats` | ? |
+| 广角多人 | `disciples walk past`（S19 26.0%） | ✅ 多人不同步位移可行 |
+
+**判据：画面里如果有 ≥2 人，必须有「相对关系」**（一进一退、一人回头一人前行），
+**不能是「两人同时做同一件事」**。
+
+### S27 的处置
+
+**保留 40.1% 的旧版本**（不采用 45.9% 新版）。
+40.1% 差 0.1 已是这个镜的最优，**不再继续尝试**——多轮实测表明它的下限就在 40% 附近。
+

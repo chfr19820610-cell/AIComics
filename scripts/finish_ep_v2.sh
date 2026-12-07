@@ -19,7 +19,12 @@ KF=$D/assets/$EP/keyframes
 say() { echo "[$(date +%H:%M:%S)] $*"; }
 
 # ---------- 0. 前置检查 ----------
+# 2026-11-30：镜数改为动态读分镜表（新版 35 镜，旧版 70 镜）
 NEED=70
+_SB="$D/storyboards/${EP}_v1.json"
+if [ -f "$_SB" ]; then
+  NEED=$(.venv/bin/python -c "import json;print(len(json.load(open('$_SB'))['shots']))" 2>/dev/null || echo 70)
+fi
 HAVE=$(ls "$SHOTS"/${EP}_S*_h3.mp4 2>/dev/null | wc -l | tr -d ' ')
 say "镜数 $HAVE/$NEED"
 if [ "${1:-}" = "--check" ]; then
@@ -35,12 +40,12 @@ if ps aux | grep -q "[p]ython -m h3stream"; then
 fi
 
 # ---------- 1. 拼接 70 镜 ----------
-say "===== 1/5 拼接 70 镜 ====="
+say "===== 1/5 拼接 $NEED 镜 ====="
 CONCAT=$D/runs/$EP/cut/_v2_concat.txt
 mkdir -p "$D/runs/$EP/cut"
 : > "$CONCAT"
 MISSING=0
-for i in $(seq 1 70); do
+for i in $(seq 1 "$NEED"); do
   SID=$(printf "S%02d" "$i")
   F=$SHOTS/${EP}_${SID}_h3.mp4
   if [ -f "$F" ]; then
