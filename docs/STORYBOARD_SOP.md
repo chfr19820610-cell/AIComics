@@ -781,3 +781,47 @@ E01 v2 全 35 镜，**35/35 全部写死 `fixed camera`，真正运镜词 0 个*
 - 或者改分镜结构（减少长镜头比例）
 
 **这两种都比改 prompt 贵，所以先验运镜。**
+
+## 二十七、h3stream 长任务必须用托管后台，不能用 nohup & （2026-12-10 血泪）
+
+### 症状（我误判了两次）
+
+S16 运镜验证时，我两次以为「h3stream 静默挂起」：
+
+| 时间 | 现象 | 我的误判 |
+|---|---|---|
+| 11:48 | denoise 0/16 五分钟不动，CPU 0% | 以为 h3stream 挂起 |
+| 12:12 | denoise 3/16 停在 12:04，进程消失 | 先怀疑 OOM，查完发现内存 87% free |
+
+### 真根因
+
+**我用 `nohup ... &` 在 `run_code` 的 shell 里启动进程 —— run_code 一结束，子进程就被回收。**
+
+不是 h3stream 的问题，不是 OOM（实测 87% free、无 jetsam 记录、日志零报错）。
+
+### 正确做法
+
+**用 bash 工具的 `run_in_background: true`**（DSH 托管的后台 job）：
+
+```
+tools.bash({ command: "...", run_in_background: true })
+→ { kind: "background", jobId: "bash-xxxx" }
+→ tools.job_output({ job_id: "bash-xxxx" }) 查看进度
+```
+
+**托管 job 不会被 shell 退出回收。**
+
+### 判断 h3stream 死活的正确信号（按可靠性排序）
+
+| 信号 | 可靠性 | 说明 |
+|---|---|---|
+| **`latents-step-*.npz` 的 mtime** | **最可靠** | 超过 8 分钟没更新 = 真死了 |
+| `ps` 能看到进程 | 可靠 | 但要 `grep -v grep`，否则数到的是 grep 自己 |
+| `state.json` 的 completed_step | 一般 | 停下来就不会变，但「停」可能是正常的（单步 4-5 分钟） |
+| CPU 百分比 | **不可靠** | 加载阶段 5%，算第一步 23%，步间准备 2.6% —— 三个值都「正常」 |
+
+### 教训
+
+**两次误判的代价是 40 分钟**（杀了重启、重启又杀）。如果第一次就查 mtime 和进程是否存在，5 分钟就能定位。
+
+**判断进程死活，看它有没有产出文件，不要看它的状态字段。**
