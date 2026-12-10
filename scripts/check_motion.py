@@ -29,12 +29,24 @@ import numpy as np
 
 D = Path("/Users/eric/Desktop/hermes/AlComics/state/projects/xianxia-12")
 
-# 阈值（经 E01 实测校准）
-FROZEN_PCT = 40      # 静止帧占比 >40% → FROZEN
-TAIL_PCT = 60        # 后半段静止 >60% → STALLED
-JUMPY_CNT = 12       # 跳变次数 >12 → JUMPY（3 秒镜头）
-JUMP_DIFF = 20.0     # 单帧差 >20 算跳变
-STATIC_DIFF = 0.5    # 帧差 <0.5 算静止
+# 阈值（2026-12-07 起从 skills/motion-gate 导入，单一真相源）
+# 此前硬编码在这里，拆 skill 后两份会漂移
+_SKILL_DIR = Path(__file__).parent.parent / "skills" / "motion-gate" / "scripts"
+if _SKILL_DIR.exists():
+    sys.path.insert(0, str(_SKILL_DIR))
+    from motion_gate import DEFAULTS as _MG
+    FROZEN_PCT = _MG["frozen_pct"]
+    TAIL_PCT = _MG["tail_pct"]
+    JUMPY_CNT = int(_MG["jumpy_cnt"])
+    JUMP_DIFF = _MG["jump_diff"]
+    STATIC_DIFF = _MG["static_diff"]
+else:
+    # 回退：skill 缺失时用原值（保证脚本单文件也能跑）
+    FROZEN_PCT = 40
+    TAIL_PCT = 60
+    JUMPY_CNT = 12
+    JUMP_DIFF = 20.0
+    STATIC_DIFF = 0.5
 
 
 def frame_diffs(path: str, gw=160, gh=120):

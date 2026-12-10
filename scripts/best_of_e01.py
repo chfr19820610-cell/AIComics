@@ -7,6 +7,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from analyze_any import analyze
 
+# 2026-12-07：阈值从 skills/best-of 导入（单一真相源，避免两份漂移）
+_BO_DIR = Path(__file__).parent.parent / "skills" / "best-of" / "scripts"
+if _BO_DIR.exists():
+    sys.path.insert(0, str(_BO_DIR))
+    from best_of import DEFAULTS as _BO_TH
+else:
+    _BO_TH = {"frozen_pct": 40.0, "jumpy_cnt": 12}
+
 ROOT = Path('/Users/eric/Desktop/hermes/AlComics')
 STATE = ROOT / 'state/projects/xianxia-12'
 CANDIDATES = [
@@ -42,7 +50,7 @@ def main():
 
     def score(c):
         # 通过优先；否则按静止率+跳变距离惩罚
-        ok = (not c['flags']) and c['static'] < 40 and c['jumps'] <= 12
+        ok = (not c['flags']) and c['static'] < _BO_TH['frozen_pct'] and c['jumps'] <= _BO_TH['jumpy_cnt']
         return (0 if ok else 1, c['static'] + c['jumps'] * 2)
 
     print(f'{"镜":4} {"候选":3} 最优版本      静%   跳  结果')
