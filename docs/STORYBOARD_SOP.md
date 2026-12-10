@@ -631,6 +631,59 @@ H3 在 6.58 秒时后半段会静止（`tail_static_pct >= 60` 判定 STALLED）
 | `emerge from behind pillars, spot him` | `emerge from behind pillars, robes swaying, eyes sweeping the corridor` |
 | `walks in, stops, stares` | `strides in, robes flaring` |
 
+## 二十三、删高频细节 = 消 JUMPY（2026-12-05 实测）
+
+### 数据（S11 决定性对照）
+
+| 版本 | prompt 里的高频细节 | 跳变次数 | 结果 |
+|---|---|---|---|
+| 原版 | `hair strands whipping across his face` | **5** | JUMPY |
+| 删掉后 | （其余不变） | **0** | **通过** |
+
+**同一镜、同一动作、只删了一个高频细节，跳变从 5 降到 0。**
+
+### 机制
+
+**「高频细节」= 画面里有东西在快速来回变。**
+
+模型对这种描述的反应是「让这块区域持续抖动」——
+相邻帧之间这一块的像素差反复超过阈值（>20），就被计为一次跳变。
+
+跳变次数 > 12 判 JUMPY。**但 5 次跳变已经足够让观感变差**（画面在「跳」而不是「动」）。
+
+### 哪些属于高频细节
+
+| 属于（有害） | 替代写法（低频大形变） |
+|---|---|
+| `hair strands whipping across his face` | `hair swaying` / 干脆不写 |
+| `fingers digging into the ground` | `fingers clenched` |
+| `dust particles swirling` | `dust bursting up`（爆发式，不是持续飘） |
+| `embers rising and drifting` | `embers scattering` |
+
+**判据**：**「来回/持续/飘动」类描述有害；「爆发/一次性」类无害。**
+
+### 和 SOP 其他节的关系
+
+- **第 19 节·补（JUMPY 两种来源）** 讲了运镜词和首帧不匹配也会造成 JUMPY
+- **本节补充第二种来源：prompt 里的高频细节**
+- 两者都要治，但**高频细节更隐蔽**（看起来是在「丰富画面」，实际是在「制造跳切」）
+
+### 怎么排查
+
+**跑 `motion_gate.py <视频>`，看 `jumps` 字段。**
+如果 jumps > 0 但没有运镜词、没有首帧，**先怀疑 prompt 里的高频细节**。
+
+    python skills/motion-gate/scripts/motion_gate.py shot.mp4
+    # 看 jumps 那一列
+
+### 一条反直觉的结论
+
+**画面丰富度 ≠ 动感。**
+
+写 prompt 时想「让画面更生动」而加的那堆细节（发丝、尘埃、火星），
+很多是**高频抖动源**，不但不增加动感，反而让画面「跳」。
+
+**要动感，要的是「大形变的持续动作」（袍子摆动、身体位移），不是「小东西的快速抖动」。**
 ## 二十四、中景镜的金律：原地动作 > 位移动作（2026-12-06 02:34）
 
 ### 推翻前一轮结论
