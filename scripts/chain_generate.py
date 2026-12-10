@@ -160,6 +160,19 @@ def main() -> int:
     p_use = p_new if p_new.exists() else p_old
     prompts = json.loads(p_use.read_text(encoding="utf-8"))
     print(f"[prompt] 使用 {p_use.name}（{len(prompts)} 镜）", flush=True)
+
+    # 2026-12-07：生成前 prompt 体检（接线 skills/prompt-doctor）
+    # 只警告不阻断 —— 已知有误报，硬拦会误杀
+    _reviewer = Path(__file__).parent / "preflight_prompts.py"
+    if _reviewer.exists():
+        _r = subprocess.run([sys.executable, str(_reviewer), a.ep, "--quiet"],
+                            capture_output=True, text=True)
+        for _ln in (_r.stdout or "").splitlines():
+            if _ln.strip():
+                print(f"[预检] {_ln.strip()}", flush=True)
+        if _r.returncode != 0:
+            print("[预检] ⚠️ 有已知问题，仍继续生成（误报存在，须人工判断）", flush=True)
+
     outdir = Path(f"/tmp/chain_{a.ep}")
     outdir.mkdir(parents=True, exist_ok=True)
 
