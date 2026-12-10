@@ -1,26 +1,74 @@
 {
   "episode_code": "E12",
-  "shot_sec": 3.0,
   "tracks": [
     {
-      "shot_id": "S03",
-      "text": "金袍人形：我不是来杀你，是来拦你。",
-      "start": 6,
-      "end": 9,
+      "shot_id": "S09",
+      "text": "我不是来杀你",
+      "start": 24.333,
+      "end": 26.667,
       "voice": "zh_CN-chaowen-medium"
     },
     {
-      "shot_id": "S05",
-      "text": "林昭：这次，我自己锁。",
-      "start": 12,
-      "end": 15,
+      "shot_id": "S13",
+      "text": "我是来拦你",
+      "start": 35.792,
+      "end": 38.125,
       "voice": "zh_CN-chaowen-medium"
     },
     {
-      "shot_id": "S06",
-      "text": "金袍人形（画外）：下一次，就不是拦了。",
-      "start": 15,
-      "end": 18,
+      "shot_id": "S14",
+      "text": "拦我？",
+      "start": 38.125,
+      "end": 39.75,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S25",
+      "text": "那一世，你吞了半个人间",
+      "start": 70.167,
+      "end": 73.917,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S38",
+      "text": "这次，我自己锁",
+      "start": 110.417,
+      "end": 113.458,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S43",
+      "text": "下次见",
+      "start": 125.625,
+      "end": 127.25,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S58",
+      "text": "谁？",
+      "start": 169.833,
+      "end": 171.458,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S59",
+      "text": "找到你了",
+      "start": 171.458,
+      "end": 173.792,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S66",
+      "text": "休想！",
+      "start": 192.042,
+      "end": 193.667,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S70",
+      "text": "来吧。",
+      "start": 202.792,
+      "end": 204.417,
       "voice": "zh_CN-chaowen-medium"
     }
   ]

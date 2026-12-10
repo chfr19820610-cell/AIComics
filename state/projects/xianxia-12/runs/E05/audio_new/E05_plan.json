@@ -1,26 +1,151 @@
 {
   "episode_code": "E05",
-  "shot_sec": 3.0,
   "tracks": [
     {
-      "shot_id": "S03",
-      "text": "老墨：看清楚，这是你出生那天。",
-      "start": 6,
-      "end": 9,
+      "shot_id": "S09",
+      "text": "老墨：别怕，是我。",
+      "start": 24.333,
+      "end": 26.667,
       "voice": "zh_CN-chaowen-medium"
     },
     {
-      "shot_id": "S05",
+      "shot_id": "S10",
+      "text": "林昭：你吓死我了。",
+      "start": 26.667,
+      "end": 29.0,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S13",
+      "text": "老墨：站远点。",
+      "start": 35.083,
+      "end": 36.708,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S19",
+      "text": "老墨：看清楚。",
+      "start": 51.917,
+      "end": 53.542,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S20",
+      "text": "老墨：这是你出生那天。",
+      "start": 53.542,
+      "end": 55.875,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S27",
+      "text": "林昭：那团黑雾……",
+      "start": 74.125,
+      "end": 76.458,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S28",
+      "text": "林昭：是我？",
+      "start": 76.458,
+      "end": 78.083,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S34",
       "text": "老墨：九道锁，只剩三道。",
-      "start": 12,
-      "end": 15,
+      "start": 93.292,
+      "end": 96.333,
       "voice": "zh_CN-chaowen-medium"
     },
     {
-      "shot_id": "S06",
-      "text": "林昭：撑不住了！",
-      "start": 15,
-      "end": 18,
+      "shot_id": "S38",
+      "text": "老墨：别动！",
+      "start": 105.458,
+      "end": 107.083,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S42",
+      "text": "老墨：压住它！",
+      "start": 116.208,
+      "end": 117.833,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S44",
+      "text": "林昭：又裂了。",
+      "start": 120.875,
+      "end": 122.5,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S46",
+      "text": "老墨：撑住！",
+      "start": 125.542,
+      "end": 127.167,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S50",
+      "text": "林昭：我……没事。",
+      "start": 136.292,
+      "end": 138.625,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S52",
+      "text": "老墨：三道……撑不了多久。",
+      "start": 141.667,
+      "end": 144.708,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S53",
+      "text": "林昭：那黑雾到底是什么？",
+      "start": 144.708,
+      "end": 147.75,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S54",
+      "text": "老墨：你娘留下的东西。",
+      "start": 147.75,
+      "end": 150.083,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S58",
+      "text": "林昭：它在看我！",
+      "start": 159.208,
+      "end": 161.542,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S59",
+      "text": "老墨：走！现在就走！",
+      "start": 161.542,
+      "end": 164.583,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S63",
+      "text": "老墨：别回头！",
+      "start": 173.708,
+      "end": 176.042,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S68",
+      "text": "林昭：只剩两道了……",
+      "start": 188.208,
+      "end": 190.542,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S69",
+      "text": "老墨：不……是只剩一道。",
+      "start": 190.542,
+      "end": 193.583,
       "voice": "zh_CN-chaowen-medium"
     }
   ]

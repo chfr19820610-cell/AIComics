@@ -1,33 +1,130 @@
 {
   "episode_code": "E07",
-  "shot_sec": 3.0,
   "tracks": [
     {
-      "shot_id": "S01",
-      "text": "（画外）严崇：灾星，留下命。",
-      "start": 0,
-      "end": 3,
-      "voice": "zh_CN-chaowen-medium"
-    },
-    {
-      "shot_id": "S04",
-      "text": "林昭：……我认。",
-      "start": 9,
-      "end": 12,
-      "voice": "zh_CN-chaowen-medium"
-    },
-    {
       "shot_id": "S05",
-      "text": "严崇：你要护他？",
-      "start": 12,
-      "end": 15,
+      "text": "严崇：灾星，留下命。",
+      "start": 12.167,
+      "end": 14.5,
       "voice": "zh_CN-chaowen-medium"
     },
     {
-      "shot_id": "S06",
-      "text": "苏璃：我守的是他，不是封印。",
-      "start": 15,
-      "end": 18,
+      "shot_id": "S25",
+      "text": "严崇：跪下受死。",
+      "start": 72.292,
+      "end": 74.625,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S26",
+      "text": "林昭：我没错。",
+      "start": 74.625,
+      "end": 76.25,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S33",
+      "text": "严崇：你要护这灾星？",
+      "start": 94.5,
+      "end": 96.833,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S41",
+      "text": "严崇：你疯了。",
+      "start": 118.125,
+      "end": 119.75,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S42",
+      "text": "苏璃：我没疯。",
+      "start": 119.75,
+      "end": 121.375,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S43",
+      "text": "苏璃：我守的是他，",
+      "start": 121.375,
+      "end": 123.708,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S44",
+      "text": "苏璃：不是封印。",
+      "start": 123.708,
+      "end": 126.042,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S46",
+      "text": "严崇：那就一起死。",
+      "start": 129.083,
+      "end": 131.417,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S47",
+      "text": "林昭：苏璃，退后。",
+      "start": 131.417,
+      "end": 133.75,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S48",
+      "text": "苏璃：一起。",
+      "start": 133.75,
+      "end": 135.375,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S49",
+      "text": "严崇：拿下！",
+      "start": 135.375,
+      "end": 137.0,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S56",
+      "text": "林昭：走！",
+      "start": 155.25,
+      "end": 156.875,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S59",
+      "text": "严崇：追！一个不留。",
+      "start": 162.958,
+      "end": 166.0,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S62",
+      "text": "苏璃：还能走吗？",
+      "start": 172.083,
+      "end": 174.417,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S63",
+      "text": "林昭：死不了。",
+      "start": 174.417,
+      "end": 176.042,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S67",
+      "text": "林昭：这里。",
+      "start": 185.167,
+      "end": 186.792,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S70",
+      "text": "林昭：这纹……在变。",
+      "start": 192.875,
+      "end": 195.208,
       "voice": "zh_CN-chaowen-medium"
     }
   ]

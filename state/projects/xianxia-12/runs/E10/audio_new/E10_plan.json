@@ -1,19 +1,109 @@
 {
   "episode_code": "E10",
-  "shot_sec": 3.0,
   "tracks": [
     {
-      "shot_id": "S04",
-      "text": "林昭：第九个……前面八个呢？",
-      "start": 9,
-      "end": 12,
+      "shot_id": "S03",
+      "text": "这就是……天梯？",
+      "start": 6.083,
+      "end": 9.125,
       "voice": "zh_CN-chaowen-medium"
     },
     {
-      "shot_id": "S06",
-      "text": "老墨：我是第一个。",
-      "start": 15,
-      "end": 18,
+      "shot_id": "S07",
+      "text": "好大的风。",
+      "start": 18.25,
+      "end": 20.583,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S15",
+      "text": "既来了，就没有回头的路。",
+      "start": 41.875,
+      "end": 45.625,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S18",
+      "text": "才一半……",
+      "start": 51.708,
+      "end": 53.333,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S21",
+      "text": "这是什么地方？",
+      "start": 59.417,
+      "end": 61.75,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S26",
+      "text": "第九个……我是第九个？",
+      "start": 73.917,
+      "end": 77.667,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S31",
+      "text": "第九个……前面还有八个？",
+      "start": 89.833,
+      "end": 93.583,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S40",
+      "text": "你……眼睛怎么了？",
+      "start": 117.917,
+      "end": 120.958,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S46",
+      "text": "你到底是谁？",
+      "start": 136.167,
+      "end": 138.5,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S50",
+      "text": "我等了你很久。",
+      "start": 147.625,
+      "end": 149.958,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S52",
+      "text": "这雷纹……跟我一样？",
+      "start": 153.0,
+      "end": 156.042,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S58",
+      "text": "胸口……怎么在发烫？",
+      "start": 171.25,
+      "end": 174.292,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S60",
+      "text": "他们……都是这么死的？",
+      "start": 177.333,
+      "end": 180.375,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S66",
+      "text": "我是第一个。",
+      "start": 195.583,
+      "end": 197.917,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S69",
+      "text": "跟上，第九个。",
+      "start": 204.0,
+      "end": 207.042,
       "voice": "zh_CN-chaowen-medium"
     }
   ]

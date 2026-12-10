@@ -1,33 +1,74 @@
 {
   "episode_code": "E09",
-  "shot_sec": 3.0,
   "tracks": [
     {
-      "shot_id": "S03",
+      "shot_id": "S11",
+      "text": "长老：布阵！",
+      "start": 30.417,
+      "end": 32.042,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S14",
       "text": "长老：镇压！",
-      "start": 6,
-      "end": 9,
+      "start": 38.125,
+      "end": 39.75,
       "voice": "zh_CN-chaowen-medium"
     },
     {
-      "shot_id": "S04",
+      "shot_id": "S25",
       "text": "严崇：不可能……",
-      "start": 9,
-      "end": 12,
+      "start": 70.167,
+      "end": 71.792,
       "voice": "zh_CN-chaowen-medium"
     },
     {
-      "shot_id": "S05",
+      "shot_id": "S28",
+      "text": "赵乾：饶命！",
+      "start": 77.875,
+      "end": 79.5,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S29",
       "text": "赵乾：饶命！饶命！",
-      "start": 12,
-      "end": 15,
+      "start": 79.5,
+      "end": 81.833,
       "voice": "zh_CN-chaowen-medium"
     },
     {
-      "shot_id": "S06",
-      "text": "玄尘子：等等——你不是天弃之子……你是天道的备份。",
-      "start": 15,
-      "end": 18,
+      "shot_id": "S41",
+      "text": "玄尘子：你不是天弃之子……",
+      "start": 115.292,
+      "end": 118.333,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S45",
+      "text": "玄尘子：你是天道的备份。",
+      "start": 127.458,
+      "end": 130.5,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S62",
+      "text": "玄尘子：天道……在看着你。",
+      "start": 179.167,
+      "end": 182.208,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S63",
+      "text": "林昭：那就看着。",
+      "start": 182.208,
+      "end": 184.542,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S70",
+      "text": "林昭：来吧。",
+      "start": 202.792,
+      "end": 204.417,
       "voice": "zh_CN-chaowen-medium"
     }
   ]

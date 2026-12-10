@@ -1,26 +1,81 @@
 {
   "episode_code": "E06",
-  "shot_sec": 3.0,
   "tracks": [
     {
-      "shot_id": "S03",
-      "text": "严崇（画外）：解封献祭，全宗同证。",
-      "start": 6,
-      "end": 9,
+      "shot_id": "S14",
+      "text": "解封献祭，全宗同证。",
+      "start": 39.542,
+      "end": 43.292,
       "voice": "zh_CN-chaowen-medium"
     },
     {
-      "shot_id": "S04",
-      "text": "长老：断！",
-      "start": 9,
-      "end": 12,
+      "shot_id": "S21",
+      "text": "断！",
+      "start": 61.542,
+      "end": 63.167,
       "voice": "zh_CN-chaowen-medium"
     },
     {
-      "shot_id": "S06",
-      "text": "林昭：原来……护我的，从来不是他们。",
-      "start": 15,
-      "end": 18,
+      "shot_id": "S30",
+      "text": "继续斩！",
+      "start": 87.5,
+      "end": 89.125,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S45",
+      "text": "原来……",
+      "start": 131.708,
+      "end": 133.333,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S46",
+      "text": "一直在护我的，",
+      "start": 133.333,
+      "end": 135.667,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S47",
+      "text": "是它。",
+      "start": 135.667,
+      "end": 137.292,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S56",
+      "text": "拿下他！",
+      "start": 161.625,
+      "end": 163.958,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S60",
+      "text": "林昭！",
+      "start": 173.083,
+      "end": 174.708,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S61",
+      "text": "别过来。",
+      "start": 174.708,
+      "end": 176.333,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S68",
+      "text": "你……是谁？",
+      "start": 194.583,
+      "end": 196.917,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S70",
+      "text": "封印……还没完。",
+      "start": 199.958,
+      "end": 203.0,
       "voice": "zh_CN-chaowen-medium"
     }
   ]

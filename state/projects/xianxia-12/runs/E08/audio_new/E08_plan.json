@@ -1,26 +1,60 @@
 {
   "episode_code": "E08",
-  "shot_sec": 3.0,
   "tracks": [
     {
-      "shot_id": "S01",
-      "text": "（画外）老墨：别躲。吞下去！",
-      "start": 0,
-      "end": 3,
+      "shot_id": "S14",
+      "text": "老墨：别躲。吞下去！",
+      "start": 39.542,
+      "end": 42.583,
       "voice": "zh_CN-chaowen-medium"
     },
     {
-      "shot_id": "S04",
-      "text": "林昭：（喘息）第三道……在哪",
-      "start": 9,
-      "end": 12,
+      "shot_id": "S32",
+      "text": "林昭：第二道……也断了。",
+      "start": 94.292,
+      "end": 97.333,
       "voice": "zh_CN-chaowen-medium"
     },
     {
-      "shot_id": "S06",
-      "text": "林昭：（盯掌心）……它，睁开眼睛了。",
-      "start": 15,
-      "end": 18,
+      "shot_id": "S39",
+      "text": "老墨：成了……真成了。",
+      "start": 115.583,
+      "end": 118.625,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S45",
+      "text": "林昭：给我开！",
+      "start": 133.833,
+      "end": 135.458,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S52",
+      "text": "老墨：疼就喊出来。",
+      "start": 153.708,
+      "end": 156.042,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S53",
+      "text": "林昭：不疼。",
+      "start": 156.042,
+      "end": 157.667,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S64",
+      "text": "林昭：原来雷，也会认人。",
+      "start": 188.083,
+      "end": 191.125,
+      "voice": "zh_CN-chaowen-medium"
+    },
+    {
+      "shot_id": "S66",
+      "text": "老墨：走吧，小子。",
+      "start": 194.167,
+      "end": 196.5,
       "voice": "zh_CN-chaowen-medium"
     }
   ]
