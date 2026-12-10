@@ -1153,3 +1153,88 @@ S16 运镜验证
 **在「不换模型、不改画风」的约束下，找不到「只改一件事就能不呆」的方法。**
 
 **「呆板」的根源很可能是 h3stream 这个 4-bit 量化模型在 768×448 下的能力上限。**
+
+## 三十二、H3 官方 prompt 格式（2026-12-10 查官方 base-en.txt 后重写）
+
+### 官方要求的结构
+
+```text
+integrated_multimodal_description: [Shot 1] <风格>, <景别>, <主体与场景>. <动作>. <运镜>.
+
+overall_soundscape: <环境音、动作音、非语言人声>
+
+non_diegetic_music: <角色听不到、只有观众听到的配乐>
+```
+
+**三个字段缺一不可。** 我们此前用的是单段英文描述，一个字段都没有。
+
+### [Shot] 标签与切镜
+
+- **第一镜不加时间戳**：`[Shot 1] ...`
+- **后续镜必须带严格递增的切镜时间**：`[Shot 2] At 00:03.500, the camera cuts to...`
+- 切镜动词：`the camera cuts to` / `the shot cuts to` / `the shot transitions to` / `the shot changes to`
+- **只改距离或角度时优先用运镜，不要切镜**
+
+### 运镜的官方语法（三要素）
+
+| 要素 | 可选值 |
+|---|---|
+| **Motion type** | Zoom In/Out · Push In · Pull Out · Pan Left/Right · Truck Left/Right · Tilt Up/Down · Pedestal Up/Down · Arc Shot · Tracking Shot · **Static Shot** · Shake Slightly/Strongly · POV · Roll Clockwise/Counterclockwise |
+| **Amplitude** | `with small amplitude` / `with large amplitude` |
+| **Speed** | `at slow speed` / `at fast speed` |
+
+**官方原文**：运镜要写成句子内的自然英文动作，**不要堆成句尾标签**。
+
+```text
+✅ The camera pushes in with small amplitude at slow speed toward the folded letter in her hands.
+❌ Medium shot of ... fixed camera, muted light.
+```
+
+**`fixed camera` 不在官方词表里**，正确写法是 `Static Shot` 或具体运镜。
+
+### 对白格式
+
+```text
+The young woman with a quiet, breathy voice (S1) says: <d>[English] I get off at the next station.</d>
+```
+
+说话人用 `(S1)`/`(S2)` 稳定 ID，`<d>` 内只放语言标签和原文，不翻译。
+
+### 四种任务模式
+
+| 模式 | 含义 | 首帧指令 |
+|---|---|---|
+| **T2VA** | 纯文生（我们现在用的） | 无 |
+| **I2VA** | 文生 + 首帧图 | `For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.` |
+| **FL2VA** | 文生 + 首尾帧 | 首尾帧对齐指令 |
+| **L2VA** | 文生 + 末帧 | 末帧对齐指令 |
+
+### S16 官方格式实测结论（2026-12-10 15:34）
+
+**把 S16 改写成官方格式后跑一次，与自创语法版对比：**
+
+| 指标 | 自创语法版 | **官方格式版** |
+|---|---|---|
+| 静% | 0.0 | **3.3** |
+| 跳变 | 1 | **0** |
+| 帧差 | 4.16 | **2.91** |
+| **画面** | 躺着，8帧构图一致 | **背对→侧脸→正面，真的转身爬起** |
+
+**三个结论：**
+
+**① 官方格式确实改变生成结果** —— 动作描述被更准确执行（`jerks upright` 从「没生效」变成「真的转身」）。
+
+**② 但运镜仍然不执行** —— 8 帧里人物大小没变，`The camera pushes in with small amplitude at slow speed` 没有产生推近效果。
+
+**③ 帧差反而降低**（4.16 → 2.91）—— 整体位移（转身）的帧间差异，比局部微动+环境抖动更小。
+
+**所以官方格式的价值在于「结构规范让动作更准」，不在于「能实现运镜」。**
+
+### 什么时候该用官方格式
+
+| 场景 | 建议 |
+|---|---|
+| 新写 prompt | **用官方格式**（动作执行更准） |
+| 需要运镜 | **不要指望**（实测无效） |
+| 多镜头一镜内切换 | 用 `[Shot 2] At 00:03.500` |
+| 有对白 | 用 `(S1) says: <d>[English] ...</d>` |
