@@ -41,13 +41,24 @@ def probe_latest_run(ep: str):
     age = None
     if lats:
         age = int(time.time() - lats[-1].stat().st_mtime)
+    # ETA 估算：用第一步耗时 × 剩余步数 + 解码预留
+    eta = None
+    if len(lats) >= 2:
+        try:
+            t0 = lats[0].stat().st_mtime
+            t1 = lats[-1].stat().st_mtime
+            per_step = (t1 - t0) / (len(lats) - 1)
+            remain = max(0, total - step) * per_step
+            eta = int(remain + 480)  # 解码约 8 分钟
+        except Exception:
+            eta = None
     # 进程是否活着
     try:
         out = subprocess.run(["ps", "-eo", "args"], capture_output=True, text=True).stdout
         alive = "h3stream" in out
     except Exception:
         alive = False
-    return sid, phase, step, total, age, alive, len(lats)
+    return sid, phase, step, total, age, alive, len(lats), eta
 
 
 def count_done(ep: str):
@@ -62,11 +73,14 @@ def report(ep: str):
     if not info:
         print("  没有正在进行的 run 目录")
     else:
-        sid, phase, step, total, age, alive, nlat = info
+        sid, phase, step, total, age, alive, nlat, eta = info
         print(f"  当前镜: {sid}")
         print(f"  阶段:   {phase}  {step}/{total}")
         print(f"  latents: {nlat} 个" + (f"，最新 {age} 秒前" if age is not None else "（无）"))
         print(f"  进程:   {'✅ 活着' if alive else '❌ 死了'}")
+        if eta is not None:
+            h, m = divmod(eta // 60, 60)
+            print(f"  预计剩余: {h}小时{m}分" if h else f"  预计剩余: {m}分")
         # 判活建议
         if not alive:
             print("  ⚠️ 进程不在，可能已完成或崩溃，看日志确认")
